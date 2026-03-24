@@ -1,0 +1,3172 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo Cinema Nacional</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Source+Sans+3:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg: #0a0a0a;
+      --color-surface: #1a1a1a;
+      --color-text: #f5f5f5;
+      --color-primary: #00c853;
+      --color-secondary: #ffd600;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+    }
+    
+    .font-display {
+      font-family: 'Bebas Neue', sans-serif;
+    }
+    
+    .film-card {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .film-card:hover {
+      transform: translateY(-12px) scale(1.02);
+      z-index: 10;
+    }
+    
+    .film-card:hover .card-overlay {
+      opacity: 1;
+    }
+    
+    .film-card:hover .card-info {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    
+    .card-overlay {
+      background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 50%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .card-info {
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s ease 0.1s;
+    }
+    
+    .genre-tag {
+      background: rgba(0, 200, 83, 0.2);
+      border: 1px solid var(--color-primary);
+      color: var(--color-primary);
+    }
+    
+    .rating-badge {
+      background: linear-gradient(135deg, var(--color-secondary) 0%, #ff9800 100%);
+      color: #000;
+    }
+    
+    .search-input {
+      background: var(--color-surface);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+    
+    .search-input:focus {
+      border-color: var(--color-primary);
+      outline: none;
+      box-shadow: 0 0 20px rgba(0, 200, 83, 0.2);
+    }
+    
+    .filter-btn, .type-btn {
+      background: var(--color-surface);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+    
+    .filter-btn:hover, .type-btn:hover {
+      border-color: var(--color-primary);
+    }
+    
+    .filter-btn.active, .type-btn.active {
+      background: var(--color-primary);
+      color: #000;
+    }
+    
+    .hero-gradient {
+      background: linear-gradient(135deg, var(--color-bg) 0%, #1a1a2e 50%, var(--color-bg) 100%);
+    }
+    
+    .accent-line {
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    }
+    
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(10px);
+    }
+    
+    .scroll-container {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-primary) var(--color-surface);
+    }
+    
+    .scroll-container::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .scroll-container::-webkit-scrollbar-track {
+      background: var(--color-surface);
+    }
+    
+    .scroll-container::-webkit-scrollbar-thumb {
+      background: var(--color-primary);
+      border-radius: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--color-surface);
+      border-left: 4px solid var(--color-primary);
+      padding: 16px;
+      border-radius: 8px;
+      animation: slideIn 0.3s ease;
+      z-index: 100;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .api-tab-btn {
+      position: relative;
+      color: #999;
+      transition: all 0.3s;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .api-tab-btn.active {
+      color: white;
+    }
+
+    .api-tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #a855f7;
+    }
+
+    .api-tab-content {
+      display: none;
+    }
+
+    .api-tab-content.active {
+      display: block;
+    }
+
+    .tmdb-result-item {
+      background: var(--color-surface);
+      border: 1px solid #333;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tmdb-result-item:hover {
+      border-color: var(--color-primary);
+      background: #222;
+    }
+
+    .genre-filter-btn, .year-filter-btn {
+      background: var(--color-surface);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .genre-filter-btn:hover, .year-filter-btn:hover {
+      border-color: var(--color-primary);
+    }
+
+    .genre-filter-btn.active, .year-filter-btn.active {
+      background: var(--color-primary);
+      color: #000;
+    }
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-y-auto overflow-x-hidden scroll-container"><!-- Header -->
+   <header class="hero-gradient sticky top-0 z-50 border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+       <h1 id="main-title" class="font-display text-4xl md:text-5xl tracking-wider text-white">CINEMA NACIONAL</h1>
+       <p id="main-subtitle" class="text-gray-400 text-sm md:text-base">Descubra o melhor do cinema brasileiro</p>
+      </div><!-- Search & Actions -->
+      <div class="flex items-center gap-3">
+       <div class="relative flex-1 md:flex-none"><i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i> <input type="text" id="search-input" placeholder="Buscar filmes e séries..." class="search-input pl-10 pr-4 py-2.5 rounded-lg text-white w-full md:w-80">
+       </div><button id="api-key-btn" class="flex items-center gap-2 px-4 py-2.5 bg-purple-500/20 border border-purple-500 text-purple-400 rounded-lg hover:bg-purple-500/30 transition-all"> <i data-lucide="plus" class="w-4 h-4"></i> <span class="text-sm font-semibold hidden md:inline">Adicionar</span> </button> <button id="lists-btn" class="flex items-center gap-2 px-4 py-2.5 bg-blue-500/20 border border-blue-500 text-blue-400 rounded-lg hover:bg-blue-500/30 transition-all"> <i data-lucide="list" class="w-4 h-4"></i> <span class="text-sm font-semibold hidden md:inline">Listas</span> </button> <button id="settings-btn" class="flex items-center gap-2 px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-all"> <i data-lucide="settings" class="w-4 h-4"></i> </button>
+      </div>
+     </div>
+    </div>
+   </header><!-- Stats Panel Button -->
+   <section class="max-w-7xl mx-auto px-4 py-6">
+    <div class="flex items-center gap-3 flex-wrap"><button onclick="toggleStatsPanel()" class="flex items-center gap-2 px-4 py-2 bg-green-600/20 border border-green-500 text-green-400 rounded-lg hover:bg-green-600/30 transition-all"> <i data-lucide="bar-chart-3" class="w-4 h-4"></i> <span class="text-sm font-semibold">Estatísticas</span> </button>
+     <div class="flex items-center gap-2 text-sm text-gray-500"><i data-lucide="film" class="w-4 h-4"></i> <span id="film-count">0 encontrados</span>
+     </div>
+     <div class="accent-line"></div>
+    </div>
+   </section><!-- Stats Panel -->
+   <section id="stats-panel" class="max-w-7xl mx-auto px-4 pb-6 hidden">
+    <div class="bg-gradient-to-br from-gray-800/50 to-gray-900/50 border border-green-500/30 rounded-2xl p-6 space-y-6"><!-- Top Stats -->
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-gray-900/70 border border-purple-500/30 rounded-lg p-4 text-center">
+       <div class="text-3xl font-bold text-purple-400" id="stat-total">
+        0
+       </div>
+       <p class="text-xs text-gray-400 mt-2">Total de Obras</p>
+      </div>
+      <div class="bg-gray-900/70 border border-blue-500/30 rounded-lg p-4 text-center">
+       <div class="text-3xl font-bold text-blue-400" id="stat-movies">
+        0
+       </div>
+       <p class="text-xs text-gray-400 mt-2">Filmes 🎬</p>
+      </div>
+      <div class="bg-gray-900/70 border border-pink-500/30 rounded-lg p-4 text-center">
+       <div class="text-3xl font-bold text-pink-400" id="stat-series">
+        0
+       </div>
+       <p class="text-xs text-gray-400 mt-2">Séries 📺</p>
+      </div>
+      <div class="bg-gray-900/70 border border-yellow-500/30 rounded-lg p-4 text-center">
+       <div class="text-3xl font-bold text-yellow-400" id="stat-avg-rating">
+        0
+       </div>
+       <p class="text-xs text-gray-400 mt-2">Avaliação Média ⭐</p>
+      </div>
+     </div><!-- Genres Distribution -->
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-gray-900/50 border border-green-500/20 rounded-lg p-4">
+       <h3 class="font-semibold text-green-400 mb-4 flex items-center gap-2"><i data-lucide="tag" class="w-4 h-4"></i> Top Gêneros</h3>
+       <div id="stats-genres" class="space-y-2"><!-- Generated by JS -->
+       </div>
+      </div><!-- Years Distribution -->
+      <div class="bg-gray-900/50 border border-green-500/20 rounded-lg p-4">
+       <h3 class="font-semibold text-green-400 mb-4 flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4"></i> Distribuição por Década</h3>
+       <div id="stats-decades" class="space-y-2"><!-- Generated by JS -->
+       </div>
+      </div>
+     </div><!-- Additional Stats -->
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-gray-900/50 border border-green-500/20 rounded-lg p-4">
+       <h4 class="text-sm font-semibold text-green-400 mb-3 flex items-center gap-2"><i data-lucide="star" class="w-4 h-4"></i> Melhores Avaliadas</h4>
+       <div id="stats-top-rated" class="space-y-2 text-xs"><!-- Generated by JS -->
+       </div>
+      </div>
+      <div class="bg-gray-900/50 border border-green-500/20 rounded-lg p-4">
+       <h4 class="text-sm font-semibold text-green-400 mb-3 flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4"></i> Mais Recentes</h4>
+       <div id="stats-newest" class="space-y-2 text-xs"><!-- Generated by JS -->
+       </div>
+      </div>
+      <div class="bg-gray-900/50 border border-green-500/20 rounded-lg p-4">
+       <h4 class="text-sm font-semibold text-green-400 mb-3 flex items-center gap-2"><i data-lucide="info" class="w-4 h-4"></i> Curiosidades</h4>
+       <div id="stats-facts" class="space-y-2 text-xs"><!-- Generated by JS -->
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+   <section class="max-w-7xl mx-auto px-4 py-6">
+    <div class="flex flex-wrap items-center gap-3"><span class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Tipo:</span> <button class="type-btn px-4 py-2 rounded-full text-sm font-semibold" data-type="all"> <i data-lucide="grid" class="w-4 h-4 inline mr-1"></i> Todos </button> <button class="type-btn active px-4 py-2 rounded-full text-sm font-semibold" data-type="movie"> <i data-lucide="film" class="w-4 h-4 inline mr-1"></i> Filmes </button> <button class="type-btn px-4 py-2 rounded-full text-sm font-semibold" data-type="tv"> <i data-lucide="tv" class="w-4 h-4 inline mr-1"></i> Séries </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 mt-3"><span class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Filtrar:</span> <button class="filter-btn active px-4 py-2 rounded-full text-sm font-semibold" data-filter="popular"> <i data-lucide="trending-up" class="w-4 h-4 inline mr-1"></i> Populares </button> <button class="filter-btn px-4 py-2 rounded-full text-sm font-semibold" data-filter="top_rated"> <i data-lucide="star" class="w-4 h-4 inline mr-1"></i> Mais Votados </button> <button class="filter-btn px-4 py-2 rounded-full text-sm font-semibold" data-filter="now_playing"> <i data-lucide="clapperboard" class="w-4 h-4 inline mr-1"></i> Em Cartaz </button> <button class="filter-btn px-4 py-2 rounded-full text-sm font-semibold" data-filter="upcoming"> <i data-lucide="calendar" class="w-4 h-4 inline mr-1"></i> Em Breve </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 mt-3"><span class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Ordenar:</span> <button class="sort-btn active px-4 py-2 rounded-full text-sm font-semibold" data-sort="rating"> <i data-lucide="star" class="w-4 h-4 inline mr-1"></i> Avaliação </button> <button class="sort-btn px-4 py-2 rounded-full text-sm font-semibold" data-sort="alphabetical"> <i data-lucide="type" class="w-4 h-4 inline mr-1"></i> A-Z </button> <button class="sort-btn px-4 py-2 rounded-full text-sm font-semibold" data-sort="newest"> <i data-lucide="arrow-down" class="w-4 h-4 inline mr-1"></i> Mais Novos </button> <button class="sort-btn px-4 py-2 rounded-full text-sm font-semibold" data-sort="oldest"> <i data-lucide="arrow-up" class="w-4 h-4 inline mr-1"></i> Mais Antigos </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 mt-3"><span class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Streaming:</span> <button class="streaming-filter-btn active px-4 py-2 rounded-full text-sm font-semibold" data-streaming="all"> <i data-lucide="grid" class="w-4 h-4 inline mr-1"></i> Todos </button> <button class="streaming-filter-btn px-4 py-2 rounded-full text-sm font-semibold" data-streaming="available"> <i data-lucide="play-circle" class="w-4 h-4 inline mr-1"></i> Com Streaming </button> <button onclick="openStreamingModal()" class="px-4 py-2 rounded-full text-sm font-semibold bg-gray-700 hover:bg-gray-600 text-white transition-all"> <i data-lucide="filter" class="w-4 h-4 inline mr-1"></i> Escolher </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 mt-3"><span class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Gênero:</span> <button class="genre-filter-btn active px-4 py-2 rounded-full text-sm font-semibold" data-genre="all"> <i data-lucide="grid" class="w-4 h-4 inline mr-1"></i> Todos </button> <button class="genre-filter-btn px-4 py-2 rounded-full text-sm font-semibold" data-genre="28"> <i data-lucide="zap" class="w-4 h-4 inline mr-1"></i> Ação </button> <button class="genre-filter-btn px-4 py-2 rounded-full text-sm font-semibold" data-genre="18"> <i data-lucide="heart" class="w-4 h-4 inline mr-1"></i> Drama </button> <button class="genre-filter-btn px-4 py-2 rounded-full text-sm font-semibold" data-genre="80"> <i data-lucide="shield" class="w-4 h-4 inline mr-1"></i> Crime </button> <button class="genre-filter-btn px-4 py-2 rounded-full text-sm font-semibold" data-genre="35"> <i data-lucide="smile" class="w-4 h-4 inline mr-1"></i> Comédia </button> <button class="genre-filter-btn px-4 py-2 rounded-full text-sm font-semibold" data-genre="878"> <i data-lucide="rocket" class="w-4 h-4 inline mr-1"></i> Ficção </button> <button onclick="openGenreModal()" class="px-4 py-2 rounded-full text-sm font-semibold bg-gray-700 hover:bg-gray-600 text-white transition-all"> <i data-lucide="filter" class="w-4 h-4 inline mr-1"></i> Mais </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 mt-3"><span class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Ano:</span> <button class="year-filter-btn active px-4 py-2 rounded-full text-sm font-semibold" data-year="all"> <i data-lucide="calendar" class="w-4 h-4 inline mr-1"></i> Todos </button> <button onclick="openYearModal()" class="px-4 py-2 rounded-full text-sm font-semibold bg-gray-700 hover:bg-gray-600 text-white transition-all"> <i data-lucide="calendar" class="w-4 h-4 inline mr-1"></i> Escolher </button>
+    </div>
+   </section><!-- Stats -->
+   <section class="max-w-7xl mx-auto px-4 pb-4">
+    <div class="flex items-center gap-6 text-sm text-gray-500">
+     <div class="flex items-center gap-2"><i data-lucide="film" class="w-4 h-4"></i> <span id="film-count">0 encontrados</span>
+     </div>
+     <div class="accent-line"></div>
+    </div>
+   </section><!-- Films Grid -->
+   <main class="max-w-7xl mx-auto px-4 pb-12">
+    <div id="films-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6"></div><!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-20"><i data-lucide="film" class="w-16 h-16 mx-auto text-gray-600 mb-4"></i>
+     <h3 class="text-xl font-semibold text-gray-400 mb-2">Nenhum resultado encontrado</h3>
+     <p class="text-gray-500">Tente buscar por outro termo ou altere os filtros</p>
+    </div><!-- Load More Button -->
+    <div id="load-more-container" class="text-center py-8 hidden">
+     <button onclick="loadMoreContent()" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-all flex items-center gap-2 mx-auto"> <i data-lucide="download" class="w-5 h-5"></i> Carregar Mais </button>
+    </div>
+   </main><!-- Year Modal -->
+   <div id="year-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0" onclick="closeYearModal()"></div>
+    <div class="relative h-full flex items-center justify-center p-4">
+     <div class="bg-gray-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-700 max-h-[90%] overflow-y-auto">
+      <div class="p-6">
+       <div class="flex items-center justify-between mb-6 sticky top-0 bg-gray-900 z-10">
+        <h2 class="font-display text-2xl text-white flex items-center gap-2"><i data-lucide="calendar" class="w-6 h-6 text-yellow-400"></i> Escolher Ano</h2><button onclick="closeYearModal()" class="text-gray-400 hover:text-white"> <i data-lucide="x" class="w-6 h-6"></i> </button>
+       </div>
+       <div id="year-list" class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Genre Modal -->
+   <div id="genre-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0" onclick="closeGenreModal()"></div>
+    <div class="relative h-full flex items-center justify-center p-4">
+     <div class="bg-gray-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-700 max-h-[90%] overflow-y-auto">
+      <div class="p-6">
+       <div class="flex items-center justify-between mb-6 sticky top-0 bg-gray-900 z-10">
+        <h2 class="font-display text-2xl text-white flex items-center gap-2"><i data-lucide="filter" class="w-6 h-6 text-purple-400"></i> Escolher Gênero</h2><button onclick="closeGenreModal()" class="text-gray-400 hover:text-white"> <i data-lucide="x" class="w-6 h-6"></i> </button>
+       </div>
+       <div id="genre-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Settings Modal -->
+   <div id="settings-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0" onclick="closeSettingsModal()"></div>
+    <div class="relative h-full flex items-center justify-center p-4">
+     <div class="bg-gray-900 rounded-2xl max-w-md w-full shadow-2xl border border-gray-700 max-h-[90%] overflow-y-auto">
+      <div class="p-6">
+       <div class="flex items-center justify-between mb-6 sticky top-0 bg-gray-900 z-10">
+        <h2 class="font-display text-2xl text-white flex items-center gap-2"><i data-lucide="settings" class="w-6 h-6 text-blue-400"></i> Configurações</h2><button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white"> <i data-lucide="x" class="w-6 h-6"></i> </button>
+       </div>
+       <div class="space-y-6">
+        <!-- Theme Selection -->
+        <div>
+         <h3 class="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2"><i data-lucide="moon" class="w-4 h-4"></i> Tema</h3>
+         <div class="flex gap-2">
+          <button onclick="setTheme('dark')" data-theme="dark" class="theme-btn flex-1 px-3 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm font-semibold transition-all"> 🌙 Escuro </button> <button onclick="setTheme('light')" data-theme="light" class="theme-btn flex-1 px-3 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm font-semibold transition-all"> ☀️ Claro </button> <button onclick="setTheme('auto')" data-theme="auto" class="theme-btn flex-1 px-3 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm font-semibold transition-all"> 🔄 Auto </button>
+         </div>
+        </div><!-- Grid Columns -->
+        <div>
+         <h3 class="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2"><i data-lucide="grid-3x3" class="w-4 h-4"></i> Colunas (<span id="grid-cols-display">5</span>)</h3><input type="range" id="grid-cols-slider" min="2" max="6" value="5" onchange="changeGridCols(this.value)" class="w-full cursor-pointer">
+         <p class="text-xs text-gray-500 mt-2">Ajuste quantas colunas quer na grade</p>
+        </div><!-- Show/Hide Options -->
+        <div>
+         <h3 class="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2"><i data-lucide="eye" class="w-4 h-4"></i> Exibição</h3>
+         <div class="space-y-2">
+          <label class="flex items-center gap-2 cursor-pointer"> <input type="checkbox" id="show-rating" onchange="toggleRating(this.checked)" class="w-4 h-4 cursor-pointer"> <span class="text-sm text-gray-300">Mostrar avaliações</span> </label> <label class="flex items-center gap-2 cursor-pointer"> <input type="checkbox" id="show-genres" onchange="toggleGenres(this.checked)" class="w-4 h-4 cursor-pointer"> <span class="text-sm text-gray-300">Mostrar gêneros</span> </label> <label class="flex items-center gap-2 cursor-pointer"> <input type="checkbox" id="show-year" onchange="toggleYear(this.checked)" class="w-4 h-4 cursor-pointer"> <span class="text-sm text-gray-300">Mostrar ano</span> </label>
+         </div>
+        </div><!-- Data Management --> <!-- Data Management -->
+        <div>
+         <h3 class="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2"><i data-lucide="database" class="w-4 h-4"></i> Dados</h3>
+         <div class="space-y-2">
+          <button onclick="syncWithTMDB()" class="w-full px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm rounded-lg font-semibold transition-all flex items-center justify-center gap-2"> <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sincronizar TMDB </button> <button onclick="exportToJSON()" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg font-semibold transition-all flex items-center justify-center gap-2"> <i data-lucide="download" class="w-4 h-4"></i> Exportar JSON </button> <button onclick="exportToCSV()" class="w-full px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm rounded-lg font-semibold transition-all flex items-center justify-center gap-2"> <i data-lucide="table" class="w-4 h-4"></i> Exportar CSV </button> <button onclick="importData()" class="w-full px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg font-semibold transition-all flex items-center justify-center gap-2"> <i data-lucide="upload" class="w-4 h-4"></i> Importar Arquivo </button> <button onclick="openImportFromLink()" class="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded-lg font-semibold transition-all flex items-center justify-center gap-2"> <i data-lucide="link" class="w-4 h-4"></i> Importar por Link </button> <button onclick="clearAllData(this)" data-confirmed="false" class="w-full px-4 py-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 text-sm rounded-lg font-semibold transition-all flex items-center justify-center gap-2"> <i data-lucide="trash-2" class="w-4 h-4"></i> Limpar Tudo </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Content Modal -->
+   <div id="film-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0" id="modal-backdrop"></div>
+    <div class="relative h-full flex items-center justify-center p-4">
+     <div class="bg-gray-900 rounded-2xl max-w-4xl w-full max-h-[90%] overflow-y-auto shadow-2xl scroll-container">
+      <div id="modal-content"></div>
+     </div>
+    </div>
+   </div><!-- Add Content Modal -->
+   <div id="add-film-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0" onclick="closeAddModal()"></div>
+    <div class="relative h-full flex items-center justify-center p-4">
+     <div class="bg-gray-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-purple-500/30 max-h-[90%] overflow-y-auto">
+      <div class="p-6">
+       <div class="flex items-center justify-between mb-6 sticky top-0 bg-gray-900 z-10">
+        <h2 class="font-display text-2xl text-white flex items-center gap-2"><i data-lucide="plus" class="w-6 h-6 text-purple-400"></i> Adicionar</h2><button onclick="closeAddModal()" class="text-gray-400 hover:text-white"> <i data-lucide="x" class="w-6 h-6"></i> </button>
+       </div>
+       <div class="space-y-4">
+        <!-- Tab buttons -->
+        <div class="flex gap-2 border-b border-gray-700 overflow-x-auto">
+         <button onclick="switchAddTab('tmdb')" class="api-tab-btn active px-4 py-2 text-sm font-semibold focus:outline-none whitespace-nowrap"> <i data-lucide="search" class="w-4 h-4 inline mr-1"></i> Buscar TMDB </button> <button onclick="switchAddTab('link')" class="api-tab-btn px-4 py-2 text-sm font-semibold focus:outline-none whitespace-nowrap"> <i data-lucide="link" class="w-4 h-4 inline mr-1"></i> Por Link </button> <button onclick="switchAddTab('person')" class="api-tab-btn px-4 py-2 text-sm font-semibold focus:outline-none whitespace-nowrap"> <i data-lucide="user" class="w-4 h-4 inline mr-1"></i> Por Pessoa </button> <button onclick="switchAddTab('bulk')" class="api-tab-btn px-4 py-2 text-sm font-semibold focus:outline-none whitespace-nowrap"> <i data-lucide="list" class="w-4 h-4 inline mr-1"></i> Em Massa </button> <button onclick="switchAddTab('manual')" class="api-tab-btn px-4 py-2 text-sm font-semibold focus:outline-none whitespace-nowrap"> <i data-lucide="edit" class="w-4 h-4 inline mr-1"></i> Manual </button>
+        </div><!-- TMDB Tab -->
+        <div id="tmdb-tab" class="api-tab-content active space-y-4">
+         <p class="text-gray-400 text-sm">Procure por filmes e séries brasileiros na TMDB.</p>
+         <div class="flex gap-2">
+          <input type="text" id="tmdb-search-input" placeholder="Digite o nome..." class="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"> <button onclick="searchTMDBContent()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-all"> <i data-lucide="search" class="w-4 h-4"></i> </button>
+         </div>
+         <div id="tmdb-results" class="space-y-2 max-h-80 overflow-y-auto scroll-container"></div>
+         <div id="tmdb-loading" class="hidden text-center py-4">
+          <div class="inline-block animate-spin"><i data-lucide="loader" class="w-5 h-5 text-purple-400"></i>
+          </div>
+          <p class="text-gray-400 text-sm mt-2">Buscando...</p>
+         </div>
+        </div><!-- Person Tab -->
+        <div id="person-tab" class="api-tab-content space-y-4">
+         <p class="text-gray-400 text-sm">Cole um link da TMDB de um ator, diretor ou roteirista para ver todos os seus filmes e séries (máximo 1000 obras).</p>
+         <div class="flex gap-2">
+          <input type="text" id="person-link-input" placeholder="Ex: https://www.themoviedb.org/person/123456" class="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"> <button onclick="addFromPersonLink()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-all"> <i data-lucide="search" class="w-4 h-4"></i> </button>
+         </div>
+         <div id="person-result" class="space-y-2"></div>
+         <div id="person-loading" class="hidden text-center py-4">
+          <div class="inline-block animate-spin"><i data-lucide="loader" class="w-5 h-5 text-purple-400"></i>
+          </div>
+          <p class="text-gray-400 text-sm mt-2">Carregando filmografia...</p>
+         </div>
+         <div id="person-list" class="space-y-2 max-h-80 overflow-y-auto scroll-container"></div><button id="add-all-person-btn" onclick="addAllPersonWorksDirectly()" class="hidden w-full mt-4 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-all flex items-center justify-center gap-2"> <i data-lucide="plus-circle" class="w-4 h-4"></i> Adicionar Tudo </button>
+        </div><!-- Link Tab -->
+        <div id="link-tab" class="api-tab-content space-y-4">
+         <p class="text-gray-400 text-sm">Cole um link da TMDB e o conteúdo será adicionado automaticamente.</p>
+         <div class="flex gap-2">
+          <input type="text" id="tmdb-link-input" placeholder="Ex: https://www.themoviedb.org/movie/123456" class="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"> <button onclick="addFromTMDBLink()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-all"> <i data-lucide="plus" class="w-4 h-4"></i> </button>
+         </div>
+         <div id="link-result" class="space-y-2"></div>
+         <div id="link-loading" class="hidden text-center py-4">
+          <div class="inline-block animate-spin"><i data-lucide="loader" class="w-5 h-5 text-purple-400"></i>
+          </div>
+          <p class="text-gray-400 text-sm mt-2">Carregando...</p>
+         </div>
+        </div><!-- Bulk Add Tab -->
+        <div id="bulk-tab" class="api-tab-content space-y-4">
+         <p class="text-gray-400 text-sm">Digite os nomes, um por linha. O sistema buscará automaticamente na TMDB.</p><textarea id="bulk-input" placeholder="Exemplo:
+Cidade de Deus
+Auto da Compadecida
+Carandiru" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none" rows="6" style="resize: vertical;"></textarea>
+         <div class="flex gap-2">
+          <button onclick="startBulkAdd()" class="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-all flex items-center justify-center gap-2"> <i data-lucide="play" class="w-4 h-4"></i> Adicionar Todos </button>
+         </div>
+         <div id="bulk-progress" class="hidden space-y-2">
+          <div class="flex items-center justify-between text-sm text-gray-400">
+           <span id="bulk-status">Processando...</span> <span id="bulk-count">0/0</span>
+          </div>
+          <div class="w-full bg-gray-700 rounded-full h-2">
+           <div id="bulk-bar" class="bg-purple-500 h-2 rounded-full transition-all" style="width: 0%"></div>
+          </div>
+         </div>
+         <div id="bulk-results" class="space-y-2 max-h-60 overflow-y-auto scroll-container"></div>
+        </div><!-- Manual Tab -->
+        <div id="manual-tab" class="api-tab-content space-y-4">
+         <p class="text-gray-400 text-sm">Preencha os dados manualmente.</p>
+         <div><label class="block text-sm font-semibold text-gray-300 mb-2">Título</label> <input type="text" id="manual-title" placeholder="Ex: Cidade de Deus" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none">
+         </div>
+         <div><label class="block text-sm font-semibold text-gray-300 mb-2">Sinopse</label> <textarea id="manual-overview" placeholder="Descrição breve..." class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none" rows="3"></textarea>
+         </div>
+         <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm font-semibold text-gray-300 mb-2">Nota (0-10)</label> <input type="number" id="manual-rating" min="0" max="10" step="0.1" placeholder="8.5" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none">
+          </div>
+          <div><label class="block text-sm font-semibold text-gray-300 mb-2">Ano</label> <input type="number" id="manual-year" min="1900" max="2099" placeholder="2002" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none">
+          </div>
+         </div>
+         <div><label class="block text-sm font-semibold text-gray-300 mb-2">Gêneros (separados por vírgula)</label> <input type="text" id="manual-genres" placeholder="Ex: Drama, Crime, Ação" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none">
+         </div><button onclick="addManualContent()" class="w-full px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-all"> <i data-lucide="plus" class="w-4 h-4 inline mr-2"></i> Adicionar </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Lists Modal -->
+   <div id="lists-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-backdrop absolute inset-0" onclick="closeListsModal()"></div>
+    <div class="relative h-full flex items-center justify-center p-4">
+     <div class="bg-gray-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-blue-500/30 max-h-[90%] overflow-y-auto">
+      <div class="p-6">
+       <div class="flex items-center justify-between mb-6 sticky top-0 bg-gray-900 z-10">
+        <h2 class="font-display text-2xl text-white flex items-center gap-2"><i data-lucide="list" class="w-6 h-6 text-blue-400"></i> Minhas Listas</h2><button onclick="closeListsModal()" class="text-gray-400 hover:text-white"> <i data-lucide="x" class="w-6 h-6"></i> </button>
+       </div>
+       <div class="space-y-4">
+        <!-- Create New List -->
+        <div class="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg">
+         <h3 class="text-sm font-semibold text-blue-400 mb-3 flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4"></i> Criar Nova Lista</h3>
+         <div class="flex gap-2">
+          <input type="text" id="new-list-name" placeholder="Ex: Maratonar no fim de semana" class="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-blue-500 focus:outline-none text-sm"> <button onclick="createNewList()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-all"> <i data-lucide="check" class="w-4 h-4"></i> </button>
+         </div>
+        </div><!-- Lists Container -->
+        <div id="lists-container" class="space-y-3">
+         <!-- Lists will be populated here -->
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+   <footer class="border-t border-gray-800 py-8">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+     <p class="text-gray-500 text-sm">Dados fornecidos por <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" class="text-green-500 hover:underline">TMDB</a></p>
+     <p class="text-gray-600 text-xs mt-2">🇧🇷 Celebrando o cinema e as séries brasileiras</p>
+    </div><!-- Import From Link Modal -->
+    <div id="import-link-modal" class="fixed inset-0 z-50 hidden">
+     <div class="modal-backdrop absolute inset-0" onclick="closeImportFromLink()"></div>
+     <div class="relative h-full flex items-center justify-center p-4">
+      <div class="bg-gray-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-700 max-h-[90%] overflow-y-auto">
+       <div class="p-6">
+        <div class="flex items-center justify-between mb-6 sticky top-0 bg-gray-900 z-10">
+         <h2 class="font-display text-2xl text-white flex items-center gap-2"><i data-lucide="link" class="w-6 h-6 text-indigo-400"></i> Importar de Versão Anterior</h2><button onclick="closeImportFromLink()" class="text-gray-400 hover:text-white"> <i data-lucide="x" class="w-6 h-6"></i> </button>
+        </div>
+        <div class="space-y-4">
+         <p class="text-gray-400 text-sm">Cole o link da sua versão anterior do Catálogo Cinema e os dados serão importados automaticamente.</p>
+         <div><label class="block text-sm font-semibold text-gray-300 mb-2">URL da Página Anterior</label> <input type="text" id="import-link-input" placeholder="Ex: https://..." class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-indigo-500 focus:outline-none">
+         </div>
+         <div id="import-link-result" class="space-y-2"></div>
+         <div id="import-link-loading" class="hidden text-center py-4">
+          <div class="inline-block animate-spin"><i data-lucide="loader" class="w-5 h-5 text-indigo-400"></i>
+          </div>
+          <p class="text-gray-400 text-sm mt-2">Carregando dados...</p>
+         </div>
+         <div class="flex gap-2"><button onclick="importFromLink()" class="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-all flex items-center justify-center gap-2"> <i data-lucide="download" class="w-4 h-4"></i> Importar Dados </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </footer>
+   <script>
+    const defaultConfig = {
+      catalog_title: 'CINEMA NACIONAL',
+      catalog_subtitle: 'Descubra o melhor do cinema brasileiro',
+      background_color: '#0a0a0a',
+      surface_color: '#1a1a1a',
+      text_color: '#f5f5f5',
+      primary_color: '#00c853',
+      secondary_color: '#ffd600',
+      font_family: 'Source Sans 3',
+      font_size: 16
+    };
+    
+    let config = { ...defaultConfig };
+    
+    const TMDB_API_KEY = '0a5354896e6a07d5da153e19c928b43d';
+    const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
+    const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
+    
+    let currentType = 'movie';
+    let currentFilter = 'popular';
+    let currentPage = 1;
+    let currentSearchQuery = '';
+    let currentGenreFilter = 'all';
+    let currentYearFilter = 'all';
+    let allContent = [];
+    let manualContent = JSON.parse(localStorage.getItem('manual_content') || '[]');
+    let isLoading = false;
+    let maxPages = 100;
+    let loadedPages = parseInt(localStorage.getItem('loaded_pages') || '0');
+    let customLists = JSON.parse(localStorage.getItem('custom_lists') || '{}');
+    let currentSort = 'rating';
+    let currentStreamingFilter = 'all';
+
+    const genreMap = {
+      28: 'Ação', 12: 'Aventura', 16: 'Animação', 35: 'Comédia', 80: 'Crime', 99: 'Documentário', 18: 'Drama', 10751: 'Família',
+      14: 'Fantasia', 36: 'História', 27: 'Terror', 10402: 'Música', 9648: 'Mistério', 10749: 'Romance', 878: 'Ficção Científica',
+      10770: 'Cinema TV', 53: 'Thriller', 10752: 'Guerra', 37: 'Faroeste', 10759: 'Drama', 10762: 'Kids', 10763: 'News', 10764: 'Reality', 10765: 'Sci-Fi & Fantasy', 10766: 'Soap', 10767: 'Talk', 10768: 'War & Politics'
+    };
+    
+    async function init() {
+      lucide.createIcons();
+      setupEventListeners();
+      await loadContent();
+    }
+    
+    function setupEventListeners() {
+      const searchInput = document.getElementById('search-input');
+      let searchTimeout;
+      searchInput.addEventListener('input', (e) => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+          currentSearchQuery = e.target.value.trim();
+          currentPage = 1;
+          loadContent();
+        }, 500);
+      });
+      
+      document.querySelectorAll('[data-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-type]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentType = btn.dataset.type;
+          currentPage = 1;
+          loadedPages = 0;
+          currentSearchQuery = '';
+          searchInput.value = '';
+          localStorage.setItem('loaded_pages', '0');
+          if (currentType !== 'all') {
+            loadContent();
+          } else {
+            // Show all content
+            renderContent();
+            updateStats();
+          }
+        });
+      });
+      
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          currentPage = 1;
+          loadedPages = 0;
+          currentSearchQuery = '';
+          searchInput.value = '';
+          localStorage.setItem('loaded_pages', '0');
+          loadContent();
+        });
+      });
+
+      document.querySelectorAll('[data-sort]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-sort]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentSort = btn.dataset.sort;
+          renderContent();
+        });
+      });
+
+      document.getElementById('api-key-btn').addEventListener('click', openAddModal);
+      document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+      document.getElementById('tmdb-search-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') searchTMDBContent();
+      });
+      document.getElementById('settings-btn').addEventListener('click', openSettingsModal);
+      document.getElementById('lists-btn').addEventListener('click', openListsModal);
+
+      document.querySelectorAll('[data-genre]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-genre]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentGenreFilter = btn.dataset.genre;
+          currentPage = 1;
+          loadedPages = 0;
+          currentSearchQuery = '';
+          searchInput.value = '';
+          localStorage.setItem('loaded_pages', '0');
+          loadContent();
+        });
+      });
+
+      document.querySelectorAll('[data-year]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-year]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentYearFilter = btn.dataset.year;
+          currentPage = 1;
+          loadedPages = 0;
+          currentSearchQuery = '';
+          searchInput.value = '';
+          localStorage.setItem('loaded_pages', '0');
+          loadContent();
+        });
+      });
+
+      document.querySelectorAll('[data-streaming]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-streaming]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentStreamingFilter = btn.dataset.streaming;
+          currentPage = 1;
+          loadedPages = 0;
+          currentSearchQuery = '';
+          searchInput.value = '';
+          localStorage.setItem('loaded_pages', '0');
+          loadContent();
+        });
+      });
+    }
+
+    function openStreamingModal() {
+      const modal = document.getElementById('streaming-modal');
+      const streamingList = document.getElementById('streaming-list');
+      
+      // Collect all unique streaming services
+      const allStreaming = new Set();
+      allContent.forEach(c => {
+        (c.streaming || []).forEach(s => allStreaming.add(s));
+      });
+      
+      const streamingServices = Array.from(allStreaming).sort();
+      
+      if (streamingServices.length === 0) {
+        streamingList.innerHTML = '<p class="text-gray-400 text-sm text-center col-span-full py-4">Nenhum serviço de streaming disponível</p>';
+      } else {
+        streamingList.innerHTML = streamingServices.map(service => `
+          <button onclick="filterByStreaming('${service.replace(/'/g, "\\'")}')" class="px-3 py-2 bg-gray-800 hover:bg-cyan-600 text-white rounded text-sm font-semibold transition-all">
+            ▶️ ${service}
+          </button>
+        `).join('');
+      }
+      
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeStreamingModal() {
+      document.getElementById('streaming-modal').classList.add('hidden');
+    }
+
+    function filterByStreaming(serviceName) {
+      document.querySelectorAll('[data-streaming]').forEach(b => b.classList.remove('active'));
+      document.querySelector('[data-streaming="all"]').classList.remove('active');
+      
+      currentStreamingFilter = serviceName;
+      currentPage = 1;
+      loadedPages = 0;
+      currentSearchQuery = '';
+      document.getElementById('search-input').value = '';
+      localStorage.setItem('loaded_pages', '0');
+      loadContent();
+      closeStreamingModal();
+      showToast(`▶️ Filtrando por ${serviceName}`);
+    }
+    
+    function switchAddTab(tab) {
+      document.querySelectorAll('.api-tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.api-tab-btn').forEach(b => b.classList.remove('active'));
+      
+      document.getElementById(tab + '-tab').classList.add('active');
+      event.target.closest('button').classList.add('active');
+      lucide.createIcons();
+    }
+
+    async function startBulkAdd() {
+      const input = document.getElementById('bulk-input').value.trim();
+      if (!input) {
+        showToast('⚠️ Digite pelo menos um nome');
+        return;
+      }
+
+      const names = input.split('\n').map(n => n.trim()).filter(n => n.length > 0);
+      if (names.length === 0) {
+        showToast('⚠️ Digite pelo menos um nome');
+        return;
+      }
+
+      const progressDiv = document.getElementById('bulk-progress');
+      const resultsDiv = document.getElementById('bulk-results');
+      const countSpan = document.getElementById('bulk-count');
+      const barDiv = document.getElementById('bulk-bar');
+
+      progressDiv.classList.remove('hidden');
+      resultsDiv.innerHTML = '';
+      
+      let successCount = 0;
+      let failureCount = 0;
+
+      for (let i = 0; i < names.length; i++) {
+        const name = names[i];
+        countSpan.textContent = `${i + 1}/${names.length}`;
+        barDiv.style.width = `${((i + 1) / names.length) * 100}%`;
+
+        try {
+          const type = currentType === 'movie' ? 'movie' : 'tv';
+          const response = await fetch(`${TMDB_BASE_URL}/search/${type}?api_key=${TMDB_API_KEY}&language=pt-BR&query=${encodeURIComponent(name)}`);
+          const data = await response.json();
+          
+          const result = data.results?.[0];
+          if (result) {
+            const title = currentType === 'movie' ? result.title : result.name;
+            const releaseDate = currentType === 'movie' ? result.release_date : result.first_air_date;
+            const year = releaseDate ? releaseDate.substring(0, 4) : 'N/A';
+            
+            await addFromBulkResult(result, name);
+            
+            resultsDiv.innerHTML += `
+              <div class="bg-green-900/20 border border-green-500/30 px-3 py-2 rounded text-sm text-green-400 flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>${title} (${year})</span>
+              </div>
+            `;
+            successCount++;
+          } else {
+            resultsDiv.innerHTML += `
+              <div class="bg-red-900/20 border border-red-500/30 px-3 py-2 rounded text-sm text-red-400 flex items-center gap-2">
+                <i data-lucide="x" class="w-4 h-4"></i>
+                <span>"${name}" - não encontrado</span>
+              </div>
+            `;
+            failureCount++;
+          }
+        } catch (error) {
+          resultsDiv.innerHTML += `
+            <div class="bg-red-900/20 border border-red-500/30 px-3 py-2 rounded text-sm text-red-400 flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4"></i>
+              <span>"${name}" - erro ao buscar</span>
+            </div>
+          `;
+          failureCount++;
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 300));
+        lucide.createIcons();
+      }
+
+      progressDiv.classList.add('hidden');
+      showToast(`✅ Adicionados ${successCount}/${names.length} itens`);
+      
+      setTimeout(() => {
+        closeAddModal();
+        loadContent();
+      }, 1500);
+    }
+
+    async function addFromBulkResult(result, searchName) {
+      const title = currentType === 'movie' ? result.title : result.name;
+      const releaseDate = currentType === 'movie' ? result.release_date : result.first_air_date;
+      const overview = result.overview || `Adicionado da TMDB via busca em massa`;
+      const rating = result.vote_average || 0;
+      const year = releaseDate ? releaseDate.substring(0, 4) : new Date().getFullYear();
+      const genreIds = result.genre_ids || [18];
+
+      const newContent = {
+        id: result.id,
+        title: result.title || undefined,
+        name: result.name || undefined,
+        overview: overview,
+        vote_average: rating,
+        release_date: releaseDate || `${year}-01-01`,
+        first_air_date: releaseDate || `${year}-01-01`,
+        genre_ids: genreIds,
+        poster_path: result.poster_path,
+        backdrop_path: result.backdrop_path,
+        director: 'Não carregado',
+        runtime: null,
+        seasons: null,
+        cast: 'Não carregado',
+        production_country: 'Brasil',
+        budget: null,
+        streaming: [],
+        isManual: false,
+        media_type: currentType
+      };
+
+      manualContent.push(newContent);
+      localStorage.setItem('manual_content', JSON.stringify(manualContent));
+      
+      // Save to sheet
+      await saveToSheet(newContent);
+    }
+
+    async function searchTMDBContent() {
+      const query = document.getElementById('tmdb-search-input').value.trim();
+      if (!query) {
+        showToast('⚠️ Digite um nome');
+        return;
+      }
+
+      const resultsDiv = document.getElementById('tmdb-results');
+      const loadingDiv = document.getElementById('tmdb-loading');
+      
+      resultsDiv.innerHTML = '';
+      loadingDiv.classList.remove('hidden');
+
+      try {
+        const type = currentType === 'movie' ? 'movie' : 'tv';
+        const response = await fetch(`${TMDB_BASE_URL}/search/${type}?api_key=${TMDB_API_KEY}&language=pt-BR&query=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        
+        let results = data.results || [];
+        
+        if (results.length === 0) {
+          resultsDiv.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhum resultado</p>';
+        } else {
+          resultsDiv.innerHTML = results.slice(0, 10).map(item => {
+            const title = currentType === 'movie' ? item.title : item.name;
+            const releaseDate = currentType === 'movie' ? item.release_date : item.first_air_date;
+            return `
+            <div class="tmdb-result-item" onclick="selectTMDBContent(${item.id}, '${title.replace(/'/g, "\\'")}', '${releaseDate}', ${item.vote_average})">
+              <div class="flex items-start gap-3">
+                <div class="flex-1">
+                  <h4 class="font-semibold text-white text-sm">${title}</h4>
+                  <p class="text-gray-400 text-xs">${releaseDate ? releaseDate.substring(0, 4) : 'N/A'} • ⭐ ${item.vote_average.toFixed(1)}</p>
+                  <p class="text-gray-500 text-xs mt-1 line-clamp-2">${item.overview || 'Sem descrição'}</p>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-purple-400 mt-1 flex-shrink-0"></i>
+              </div>
+            </div>
+          `}).join('');
+          lucide.createIcons();
+        }
+      } catch (error) {
+        resultsDiv.innerHTML = '<p class="text-red-400 text-sm text-center py-4">❌ Erro ao buscar</p>';
+        console.error(error);
+      } finally {
+        loadingDiv.classList.add('hidden');
+      }
+    }
+
+    function selectTMDBContent(contentId, title, releaseDate, rating) {
+      document.getElementById('manual-title').value = title;
+      document.getElementById('manual-overview').value = 'Adicionado da TMDB';
+      document.getElementById('manual-rating').value = rating;
+      document.getElementById('manual-year').value = releaseDate.substring(0, 4);
+      
+      switchAddTab('manual');
+      showToast('✅ Selecionado! Finalize os detalhes.');
+    }
+
+    async function addFromTMDBLink() {
+      const url = document.getElementById('tmdb-link-input').value.trim();
+      if (!url) {
+        showToast('⚠️ Cole um link válido');
+        return;
+      }
+
+      // Extract ID and type from TMDB URL
+      const movieMatch = url.match(/themoviedb\.org\/movie\/(\d+)/);
+      const tvMatch = url.match(/themoviedb\.org\/tv\/(\d+)/);
+      
+      if (!movieMatch && !tvMatch) {
+        showToast('❌ Link inválido. Use URLs da TMDB');
+        return;
+      }
+
+      const contentId = parseInt(movieMatch ? movieMatch[1] : tvMatch[1]);
+      const isMovie = !!movieMatch;
+      
+      const resultDiv = document.getElementById('link-result');
+      const loadingDiv = document.getElementById('link-loading');
+      
+      resultDiv.innerHTML = '';
+      loadingDiv.classList.remove('hidden');
+
+      try {
+        const type = isMovie ? 'movie' : 'tv';
+        const response = await fetch(`${TMDB_BASE_URL}/${type}/${contentId}?api_key=${TMDB_API_KEY}&language=pt-BR`);
+        
+        if (!response.ok) {
+          showToast('❌ Conteúdo não encontrado');
+          loadingDiv.classList.add('hidden');
+          return;
+        }
+
+        const data = await response.json();
+        const title = isMovie ? data.title : data.name;
+        const releaseDate = isMovie ? data.release_date : data.first_air_date;
+        const year = releaseDate ? releaseDate.substring(0, 4) : new Date().getFullYear();
+        const overview = data.overview || 'Adicionado via link TMDB';
+        const rating = data.vote_average || 0;
+        const genreIds = data.genres.map(g => g.id);
+        const posterPath = data.poster_path;
+
+        const newContent = {
+          id: contentId,
+          title: isMovie ? data.title : undefined,
+          name: !isMovie ? data.name : undefined,
+          overview: overview,
+          vote_average: rating,
+          release_date: releaseDate || `${year}-01-01`,
+          first_air_date: releaseDate || `${year}-01-01`,
+          genre_ids: genreIds.length > 0 ? genreIds : [18],
+          poster_path: posterPath,
+          backdrop_path: data.backdrop_path,
+          director: 'Não carregado',
+          runtime: data.runtime || null,
+          seasons: data.number_of_seasons || null,
+          cast: 'Não carregado',
+          production_country: 'Brasil',
+          budget: null,
+          streaming: [],
+          isManual: false,
+          media_type: isMovie ? 'movie' : 'tv'
+        };
+
+        // Verificar duplicata
+        const isDuplicate = manualContent.some(c => c.id === contentId);
+        if (isDuplicate) {
+          showToast('⚠️ Este conteúdo já foi adicionado');
+          loadingDiv.classList.add('hidden');
+          return;
+        }
+
+        manualContent.push(newContent);
+        localStorage.setItem('manual_content', JSON.stringify(manualContent));
+        
+        resultDiv.innerHTML = `
+          <div class="bg-green-900/20 border border-green-500/30 px-4 py-3 rounded text-sm text-green-400 flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span>${title} foi adicionado com sucesso!</span>
+          </div>
+        `;
+
+        showToast('✅ Adicionado com sucesso!');
+        
+        setTimeout(() => {
+          document.getElementById('tmdb-link-input').value = '';
+          resultDiv.innerHTML = '';
+          closeAddModal();
+          loadContent();
+        }, 1500);
+
+        lucide.createIcons();
+      } catch (error) {
+        resultDiv.innerHTML = `
+          <div class="bg-red-900/20 border border-red-500/30 px-4 py-3 rounded text-sm text-red-400 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            <span>Erro ao carregar. Verifique o link.</span>
+          </div>
+        `;
+        console.error(error);
+      } finally {
+        loadingDiv.classList.add('hidden');
+      }
+    }
+
+    async function addFromPersonLink() {
+      const input = document.getElementById('person-link-input').value.trim();
+      if (!input) {
+        showToast('⚠️ Cole um ou mais links válidos');
+        return;
+      }
+
+      // Extract multiple URLs - support both space and newline separated
+      const urls = input.split(/[\n\s]+/).map(u => u.trim()).filter(u => u.length > 0);
+      
+      if (urls.length === 0) {
+        showToast('⚠️ Cole pelo menos um link');
+        return;
+      }
+
+      const resultDiv = document.getElementById('person-result');
+      const loadingDiv = document.getElementById('person-loading');
+      const listDiv = document.getElementById('person-list');
+      
+      resultDiv.innerHTML = '';
+      listDiv.innerHTML = '';
+      loadingDiv.classList.remove('hidden');
+
+      try {
+        let allWorks = [];
+        let processedPeople = 0;
+        let failedPeople = 0;
+        const personIds = [];
+
+        // First pass: extract and validate all IDs
+        for (const url of urls) {
+          const personMatch = url.match(/themoviedb\.org\/person\/(\d+)/);
+          
+          if (!personMatch) {
+            resultDiv.innerHTML += `
+              <div class="bg-red-900/20 border border-red-500/30 px-3 py-2 rounded text-sm text-red-400 flex items-center gap-2">
+                <i data-lucide="x" class="w-4 h-4"></i>
+                <span>Link inválido</span>
+              </div>
+            `;
+            failedPeople++;
+            lucide.createIcons();
+            continue;
+          }
+          personIds.push(parseInt(personMatch[1]));
+        }
+
+        // Second pass: fetch all data in parallel for speed
+        const personPromises = personIds.map(async (personId) => {
+          try {
+            const personResponse = await fetch(`${TMDB_BASE_URL}/person/${personId}?api_key=${TMDB_API_KEY}&language=pt-BR`);
+            if (!personResponse.ok) throw new Error('Person not found');
+            
+            const personData = await personResponse.json();
+            const personName = personData.name;
+
+            const creditsResponse = await fetch(`${TMDB_BASE_URL}/person/${personId}/combined_credits?api_key=${TMDB_API_KEY}&language=pt-BR`);
+            const creditsData = await creditsResponse.json();
+            
+            let works = [];
+            
+            if (creditsData.cast) {
+              works = works.concat(creditsData.cast.map(item => ({
+                ...item,
+                media_type: item.media_type,
+                role: `Ator(atriz): ${item.character}`
+              })));
+            }
+            
+            if (creditsData.crew) {
+              works = works.concat(creditsData.crew.map(item => ({
+                ...item,
+                media_type: item.media_type,
+                role: `${item.department}: ${item.job}`
+              })));
+            }
+
+            // Remove duplicates within this person's works
+            const seen = new Set();
+            works = works.filter(w => {
+              const key = `${w.id}-${w.media_type}`;
+              if (seen.has(key)) return false;
+              seen.add(key);
+              return true;
+            }).sort((a, b) => {
+              const dateA = new Date(a.release_date || a.first_air_date || '0000-00-00');
+              const dateB = new Date(b.release_date || b.first_air_date || '0000-00-00');
+              return dateB - dateA;
+            });
+
+            return { personName, works, success: true };
+          } catch (error) {
+            return { personId, success: false, error: error.message };
+          }
+        });
+
+        const results = await Promise.all(personPromises);
+
+        // Process results
+        for (const result of results) {
+          if (result.success) {
+            resultDiv.innerHTML += `
+              <div class="bg-purple-900/20 border border-purple-500/30 px-3 py-2 rounded text-sm text-purple-400 flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>${result.personName} - ${result.works.length} obra(s)</span>
+              </div>
+            `;
+            allWorks = allWorks.concat(result.works);
+            processedPeople++;
+          } else {
+            resultDiv.innerHTML += `
+              <div class="bg-red-900/20 border border-red-500/30 px-3 py-2 rounded text-sm text-red-400 flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                <span>Erro ao carregar pessoa</span>
+              </div>
+            `;
+            failedPeople++;
+          }
+          lucide.createIcons();
+        }
+
+        if (allWorks.length === 0) {
+          resultDiv.innerHTML += `
+            <div class="bg-yellow-900/20 border border-yellow-500/30 px-3 py-2 rounded text-sm text-yellow-400 flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4"></i>
+              <span>Nenhuma obra encontrada</span>
+            </div>
+          `;
+          loadingDiv.classList.add('hidden');
+          lucide.createIcons();
+          return;
+        }
+
+        // Remove duplicatas entre todas as pessoas
+        const seenWorks = new Set();
+        allWorks = allWorks.filter(w => {
+          const key = `${w.id}-${w.media_type}`;
+          if (seenWorks.has(key)) return false;
+          seenWorks.add(key);
+          return true;
+        });
+
+        listDiv.innerHTML = allWorks.slice(0, 1000).map((work) => {
+          const title = work.title || work.name || 'Sem título';
+          const releaseDate = work.release_date || work.first_air_date || 'N/A';
+          const year = releaseDate !== 'N/A' ? releaseDate.substring(0, 4) : 'N/A';
+          const type = work.media_type === 'movie' ? '🎬 Filme' : '📺 Série';
+          
+          return `
+            <div class="tmdb-result-item">
+              <div class="flex items-start gap-3">
+                <div class="flex-1">
+                  <h4 class="font-semibold text-white text-sm">${title}</h4>
+                  <p class="text-gray-400 text-xs">${type} • ${year} • ⭐ ${(work.vote_average || 0).toFixed(1)}</p>
+                  <p class="text-purple-400 text-xs mt-1">${work.role}</p>
+                  <p class="text-gray-500 text-xs mt-1 line-clamp-2">${work.overview || 'Sem descrição'}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Store works for "Add All" button
+        currentPersonWorks = allWorks.slice(0, 1000);
+        document.getElementById('add-all-person-btn').classList.remove('hidden');
+
+        lucide.createIcons();
+      } catch (error) {
+        resultDiv.innerHTML = `
+          <div class="bg-red-900/20 border border-red-500/30 px-4 py-3 rounded text-sm text-red-400 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            <span>Erro ao carregar filmografia. Tente novamente.</span>
+          </div>
+        `;
+        console.error(error);
+      } finally {
+        loadingDiv.classList.add('hidden');
+      }
+    }
+
+    let currentPersonWorks = [];
+    let isInitialized = false;
+
+    async function addAllPersonWorksDirectly() {
+      if (currentPersonWorks.length === 0) {
+        showToast('⚠️ Nenhuma obra para adicionar');
+        return;
+      }
+
+      const btn = document.getElementById('add-all-person-btn');
+      btn.disabled = true;
+      btn.textContent = 'Adicionando...';
+
+      let successCount = 0;
+      let duplicateCount = 0;
+
+      for (const work of currentPersonWorks) {
+        const title = work.title || work.name || 'Sem título';
+        const releaseDate = work.release_date || work.first_air_date || '';
+        const year = releaseDate ? releaseDate.substring(0, 4) : new Date().getFullYear();
+        const overview = work.overview || 'Adicionado via filmografia de pessoa';
+        const rating = work.vote_average || 0;
+        const genreIds = work.genre_ids || [18];
+        const posterPath = work.poster_path;
+        const backdropPath = work.backdrop_path;
+        const mediaType = work.media_type === 'movie' ? 'movie' : 'tv';
+
+        // Verificar duplicata
+        const isDuplicate = manualContent.some(c => c.id === work.id);
+        if (isDuplicate) {
+          duplicateCount++;
+          continue;
+        }
+
+        // Buscar informações de streaming
+        const streamingInfo = await fetchContentDetails(work.id, mediaType === 'movie');
+
+        const newContent = {
+          id: work.id,
+          title: mediaType === 'movie' ? title : undefined,
+          name: mediaType === 'tv' ? title : undefined,
+          overview: overview,
+          vote_average: rating,
+          release_date: releaseDate || `${year}-01-01`,
+          first_air_date: releaseDate || `${year}-01-01`,
+          genre_ids: genreIds,
+          poster_path: posterPath,
+          backdrop_path: backdropPath,
+          director: streamingInfo.director || 'Não carregado',
+          runtime: streamingInfo.runtime,
+          seasons: streamingInfo.seasons,
+          cast: streamingInfo.cast || 'Não carregado',
+          production_country: streamingInfo.production_country || 'Brasil',
+          budget: streamingInfo.budget,
+          streaming: streamingInfo.streaming || [],
+          isManual: false,
+          media_type: mediaType
+        };
+
+        manualContent.push(newContent);
+        
+        // Save to sheet
+        await saveToSheet(newContent);
+        
+        successCount++;
+      }
+
+      localStorage.setItem('manual_content', JSON.stringify(manualContent));
+
+      btn.disabled = false;
+      btn.textContent = '✅ Adicionados!';
+      
+      let message = `✅ ${successCount} obra${successCount !== 1 ? 's' : ''} adicionada${successCount !== 1 ? 's' : ''}`;
+      if (duplicateCount > 0) {
+        message += ` (${duplicateCount} já existiam)`;
+      }
+      showToast(message);
+
+      setTimeout(() => {
+        currentPersonWorks = [];
+        document.getElementById('add-all-person-btn').classList.add('hidden');
+        closeAddModal();
+        loadContent();
+      }, 1500);
+    }
+    
+    function openAddModal() {
+      const modal = document.getElementById('add-film-modal');
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAddModal() {
+      const modal = document.getElementById('add-film-modal');
+      modal.classList.add('hidden');
+      document.getElementById('manual-title').value = '';
+      document.getElementById('manual-overview').value = '';
+      document.getElementById('manual-rating').value = '';
+      document.getElementById('manual-year').value = '';
+      document.getElementById('manual-genres').value = '';
+      document.getElementById('tmdb-search-input').value = '';
+      document.getElementById('tmdb-results').innerHTML = '';
+    }
+
+    async function addManualContent() {
+      const title = document.getElementById('manual-title').value.trim();
+      const overview = document.getElementById('manual-overview').value.trim();
+      const rating = parseFloat(document.getElementById('manual-rating').value) || 0;
+      const year = document.getElementById('manual-year').value;
+      const genresStr = document.getElementById('manual-genres').value;
+
+      if (!title) {
+        showToast('❌ Título é obrigatório');
+        return;
+      }
+
+      const genreIds = genresStr.split(',').map(g => {
+        const genreName = g.trim();
+        for (let [id, name] of Object.entries(genreMap)) {
+          if (name.toLowerCase() === genreName.toLowerCase()) return parseInt(id);
+        }
+        return null;
+      }).filter(id => id !== null);
+
+      const newContent = {
+        id: Date.now(),
+        title: title,
+        name: title,
+        overview: overview || 'Sem descrição',
+        vote_average: Math.min(rating, 10),
+        release_date: year ? `${year}-01-01` : new Date().toISOString().split('T')[0],
+        first_air_date: year ? `${year}-01-01` : new Date().toISOString().split('T')[0],
+        genre_ids: genreIds.length > 0 ? genreIds : [18],
+        poster_path: null,
+        backdrop_path: null,
+        director: 'Diretor não informado',
+        runtime: null,
+        seasons: null,
+        cast: 'Elenco não informado',
+        production_country: 'Brasil',
+        budget: null,
+        streaming: [],
+        isManual: true,
+        media_type: currentType
+      };
+
+      manualContent.push(newContent);
+      localStorage.setItem('manual_content', JSON.stringify(manualContent));
+      
+      // Save to sheet
+      await saveToSheet(newContent);
+      
+      showToast('✅ Adicionado com sucesso!');
+      closeAddModal();
+      loadContent();
+    }
+    
+    async function loadContent(append = false) {
+      if (isLoading) return;
+      isLoading = true;
+      
+      try {
+        let content = [];
+        
+        let apiContent = await fetchFromTMDB().catch(() => []);
+        
+        if (currentSearchQuery) {
+          const query = currentSearchQuery.toLowerCase();
+          apiContent = apiContent.filter(c => {
+            const title = c.title || c.name || '';
+            return title.toLowerCase().includes(query) || (c.overview || '').toLowerCase().includes(query);
+          });
+          
+          content = [
+            ...apiContent,
+            ...manualContent.filter(c => {
+              const title = c.title || c.name || '';
+              return title.toLowerCase().includes(query) || (c.overview || '').toLowerCase().includes(query);
+            })
+          ];
+        } else {
+          content = [...apiContent, ...manualContent];
+        }
+        
+        // Apply genre filter
+        if (currentGenreFilter !== 'all') {
+          const genreId = parseInt(currentGenreFilter);
+          content = content.filter(c => (c.genre_ids || []).includes(genreId));
+        }
+
+        // Apply year filter
+        if (currentYearFilter !== 'all') {
+          content = content.filter(c => {
+            const date = c.release_date || c.first_air_date || '0000-00-00';
+            const year = parseInt(date.substring(0, 4));
+            return year === parseInt(currentYearFilter);
+          });
+        }
+
+        // Apply streaming filter
+        if (currentStreamingFilter !== 'all') {
+          content = content.filter(c => {
+            const streaming = c.streaming || [];
+            return streaming.includes(currentStreamingFilter);
+          });
+        }
+        
+        // Remove duplicatas
+        const seen = new Set();
+        content = content.filter(c => {
+          const key = `${c.id}-${(c.title || c.name || '').toLowerCase()}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        
+        if (append) {
+          const existingIds = new Set(allContent.map(c => `${c.id}-${(c.title || c.name || '').toLowerCase()}`));
+          const newContent = content.filter(c => !existingIds.has(`${c.id}-${(c.title || c.name || '').toLowerCase()}`));
+          allContent = [...allContent, ...newContent];
+        } else {
+          allContent = content;
+          loadedPages = 0;
+        }
+        
+        renderContent();
+        updateStats();
+        updateLoadMoreButton();
+      } catch (error) {
+        console.error('Error:', error);
+        showEmptyState();
+      } finally {
+        isLoading = false;
+      }
+    }
+
+    async function loadMoreContent() {
+      loadedPages++;
+      localStorage.setItem('loaded_pages', loadedPages.toString());
+      if (loadedPages >= maxPages) {
+        showToast('✅ Tudo carregado!');
+        document.getElementById('load-more-container').classList.add('hidden');
+        return;
+      }
+      await loadContent(true);
+    }
+
+    function updateLoadMoreButton() {
+      const container = document.getElementById('load-more-container');
+      if (allContent.length > 0 && loadedPages < maxPages) {
+        container.classList.remove('hidden');
+      } else {
+        container.classList.add('hidden');
+      }
+    }
+    
+    async function fetchContentDetails(contentId, isMovie) {
+      try {
+        const type = isMovie ? 'movie' : 'tv';
+        const response = await fetch(`${TMDB_BASE_URL}/${type}/${contentId}?api_key=${TMDB_API_KEY}&language=pt-BR&append_to_response=credits,watch/providers`);
+        if (!response.ok) throw new Error('Detail fetch failed');
+        
+        const details = await response.json();
+        const director = details.credits?.crew?.find(c => c.job === 'Director')?.name || null;
+        const cast = details.credits?.cast?.slice(0, 5).map(a => a.name).join(', ') || null;
+        const production_country = details.production_countries?.[0]?.name || null;
+        const budget = details.budget > 0 ? `$${(details.budget / 1000000).toFixed(1)}M` : null;
+        const streaming = details['watch/providers']?.results?.BR?.flatrate?.map(p => p.provider_name) || [];
+        
+        return {
+          runtime: details.runtime,
+          seasons: details.number_of_seasons,
+          director,
+          cast,
+          production_country,
+          budget,
+          streaming
+        };
+      } catch (error) {
+        return { runtime: null, seasons: null, director: null, cast: null, production_country: null, budget: null, streaming: [] };
+      }
+    }
+
+    async function getContentWithDetails(content) {
+      if (content.director && (content.runtime || content.seasons) && content.cast) {
+        return content;
+      }
+      const isMovie = content.media_type === 'movie' || content.title;
+      const details = await fetchContentDetails(content.id, isMovie);
+      return { ...content, ...details };
+    }
+
+    async function fetchFromTMDB() {
+      let allResults = [];
+      
+      for (let page = 1; page <= (loadedPages + 1); page++) {
+        let url;
+        if (currentSearchQuery) {
+          url = `${TMDB_BASE_URL}/search/${currentType}?api_key=${TMDB_API_KEY}&language=pt-BR&query=${encodeURIComponent(currentSearchQuery)}&page=${page}`;
+        } else {
+          const sortBy = 'vote_average.desc';
+          const endpoint = currentType === 'movie' ? 'discover/movie' : 'discover/tv';
+          
+          // Filter for Brazilian content - use correct param for TV shows
+          let url_suffix = `&sort_by=${sortBy}&include_adult=false`;
+          
+          // For TV shows, use with_origin_country filter (works better for origin_country)
+          if (currentType === 'tv') {
+            url_suffix += `&with_origin_country=BR`;
+          } else {
+            // For movies, can also use with_origin_country
+            url_suffix += `&with_origin_country=BR`;
+          }
+          
+          url = `${TMDB_BASE_URL}/${endpoint}?api_key=${TMDB_API_KEY}&language=pt-BR&page=${page}${url_suffix}`;
+        }
+        
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('TMDB API error');
+          
+          const data = await response.json();
+          let results = data.results || [];
+          
+          if (results.length === 0 && page === 1) {
+            return [];
+          }
+          
+          // Filter by type to ensure consistency
+          results = results.filter(item => {
+            if (currentSearchQuery) {
+              // When searching, check both media_type and presence of title/name
+              if (currentType === 'movie') {
+                return item.title && !item.first_air_date;
+              } else {
+                return item.name && !item.release_date;
+              }
+            }
+            return true;
+          });
+          
+          results.forEach(item => {
+            item.media_type = currentType;
+          });
+          
+          allResults = [...allResults, ...results];
+        } catch (error) {
+          console.error(`Erro na página ${page}:`, error);
+          if (page === 1) return [];
+        }
+      }
+      
+      if (allResults.length === 0) {
+        return [];
+      }
+      
+      const maxContent = 50 * (loadedPages + 1);
+      const contentWithDetails = await Promise.all(
+        allResults.slice(0, maxContent).map(async (item) => {
+          const details = await fetchContentDetails(item.id, currentType === 'movie');
+          return { ...item, ...details };
+        })
+      );
+      
+      return contentWithDetails;
+    }
+    
+    function renderContent() {
+      const grid = document.getElementById('films-grid');
+      const emptyState = document.getElementById('empty-state');
+      
+      if (allContent.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      
+      emptyState.classList.add('hidden');
+      
+      // Filter by type if not "all"
+      let filteredContent = allContent;
+      if (currentType === 'movie') {
+        filteredContent = filteredContent.filter(c => c.media_type === 'movie' || c.title);
+      } else if (currentType === 'tv') {
+        filteredContent = filteredContent.filter(c => c.media_type === 'tv' || c.name);
+      }
+      // If currentType === 'all', show everything
+      
+      // Apply sorting based on currentSort
+      let sortedContent = [...filteredContent];
+      
+      if (currentSort === 'rating') {
+        sortedContent.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+      } else if (currentSort === 'alphabetical') {
+        sortedContent.sort((a, b) => {
+          const titleA = (a.title || a.name || '').toLowerCase();
+          const titleB = (b.title || b.name || '').toLowerCase();
+          return titleA.localeCompare(titleB);
+        });
+      } else if (currentSort === 'newest') {
+        sortedContent.sort((a, b) => {
+          const dateA = new Date(b.release_date || b.first_air_date || '0000-00-00');
+          const dateB = new Date(a.release_date || a.first_air_date || '0000-00-00');
+          return dateA - dateB;
+        });
+      } else if (currentSort === 'oldest') {
+        sortedContent.sort((a, b) => {
+          const dateA = new Date(a.release_date || a.first_air_date || '0000-00-00');
+          const dateB = new Date(b.release_date || b.first_air_date || '0000-00-00');
+          return dateA - dateB;
+        });
+      }
+      
+      grid.innerHTML = sortedContent.map(content => createCard(content)).join('');
+      lucide.createIcons();
+      
+      // Attach click listeners after rendering
+      setTimeout(() => {
+        document.querySelectorAll('.film-card').forEach(card => {
+          card.style.cursor = 'pointer';
+          card.addEventListener('click', () => {
+            const contentId = parseInt(card.dataset.filmId);
+            const content = allContent.find(c => c.id === contentId);
+            if (content) openModal(content);
+          });
+        });
+      }, 0);
+    }
+    
+    function createCard(content) {
+      const posterUrl = content.poster_path ? `${TMDB_IMAGE_BASE}/w500${content.poster_path}` : null;
+      const releaseDate = content.release_date || content.first_air_date || '';
+      const year = releaseDate ? new Date(releaseDate).getFullYear() : 'N/A';
+      const rating = content.vote_average ? content.vote_average.toFixed(1) : 'N/A';
+      const genres = (content.genre_ids || []).slice(0, 2).map(id => genreMap[id] || 'Drama').join(', ');
+      const director = content.director || 'N/A';
+      const info = content.runtime ? `${content.runtime}min` : content.seasons ? `${content.seasons}T` : 'N/A';
+      const streaming = (content.streaming || []).slice(0, 2).join(', ') || 'Não disponível';
+      const title = content.title || content.name || 'Sem título';
+
+      const posterContent = posterUrl 
+        ? `<img src="${posterUrl}" alt="${title}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 hidden items-center justify-center"><i data-lucide="film" class="w-12 h-12 text-gray-600"></i></div>`
+        : `<div class="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center"><div class="text-center p-4"><i data-lucide="film" class="w-12 h-12 text-gray-600 mx-auto mb-2"></i><p class="text-gray-500 text-xs font-medium">${title}</p></div></div>`;
+      
+      return `
+        <article class="film-card relative rounded-xl overflow-hidden cursor-pointer shadow-lg" data-film-id="${content.id}">
+          <div class="aspect-[2/3] relative">
+            ${posterContent}
+            
+            <div class="absolute top-2 right-2 rating-badge px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
+              <i data-lucide="star" class="w-3 h-3"></i> ${rating}
+            </div>
+            
+            <div class="card-overlay absolute inset-0 flex flex-col justify-end p-4">
+              <div class="card-info">
+                <h3 class="font-bold text-white text-sm md:text-base leading-tight mb-1">${title}</h3>
+                <p class="text-gray-300 text-xs mb-2">${year} • ${info}</p>
+                <p class="text-gray-400 text-xs mb-1">${director}</p>
+                <p class="text-green-400 text-xs font-semibold mb-2">${genres}</p>
+                <div class="flex items-center gap-1 text-xs">
+                  <i data-lucide="play-circle" class="w-3 h-3 text-purple-400"></i>
+                  <span class="text-purple-300">${streaming}</span>
+                </div>
+                <button onclick="event.stopPropagation(); deleteContentConfirm(${content.id})" class="mt-2 w-full px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 text-xs font-semibold rounded transition-colors flex items-center justify-center gap-1">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  Remover
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="md:hidden p-3 bg-gray-900">
+            <h3 class="font-semibold text-white text-sm leading-tight truncate">${title}</h3>
+            <p class="text-gray-500 text-xs">${year}</p>
+          </div>
+        </article>
+      `;
+    }
+    
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+    
+    function openModal(content) {
+      getContentWithDetails(content).then(contentWithDetails => {
+        const modal = document.getElementById('film-modal');
+        const modalContent = document.getElementById('modal-content');
+        
+        const backdropUrl = contentWithDetails.backdrop_path ? `${TMDB_IMAGE_BASE}/w1280${contentWithDetails.backdrop_path}` : null;
+        const posterUrl = contentWithDetails.poster_path ? `${TMDB_IMAGE_BASE}/w500${contentWithDetails.poster_path}` : null;
+        const releaseDate = contentWithDetails.release_date || contentWithDetails.first_air_date || '';
+        const year = releaseDate ? new Date(releaseDate).getFullYear() : 'N/A';
+        const fullDate = releaseDate ? new Date(releaseDate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Data não disponível';
+        const rating = contentWithDetails.vote_average ? contentWithDetails.vote_average.toFixed(1) : 'N/A';
+        const genres = (contentWithDetails.genre_ids || []).map(id => genreMap[id] || 'Drama');
+        const title = contentWithDetails.title || contentWithDetails.name || 'Sem título';
+        const isMovie = contentWithDetails.media_type === 'movie' || contentWithDetails.title;
+
+        const backdropContent = backdropUrl
+          ? `<img src="${backdropUrl}" alt="${title}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><div class="w-full h-full bg-gradient-to-br from-green-900 to-gray-900 hidden"></div>`
+          : `<div class="w-full h-full bg-gradient-to-br from-green-900 to-gray-900"></div>`;
+
+        const posterContent = posterUrl
+          ? `<img src="${posterUrl}" alt="${title}" class="w-full h-full object-cover rounded-lg shadow-2xl" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="w-full h-full bg-gradient-to-br from-gray-700 to-gray-800 rounded-lg hidden items-center justify-center"><i data-lucide="film" class="w-12 h-12 text-gray-500"></i></div>`
+          : `<div class="w-full h-full bg-gradient-to-br from-gray-700 to-gray-800 rounded-lg flex items-center justify-center"><i data-lucide="film" class="w-12 h-12 text-gray-500"></i></div>`;
+
+        modalContent.innerHTML = `
+          <div class="relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/80 p-2 rounded-full transition-colors">
+              <i data-lucide="x" class="w-6 h-6 text-white"></i>
+            </button>
+            
+            <div class="relative h-48 md:h-64 overflow-hidden">
+              ${backdropContent}
+              <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/50 to-transparent"></div>
+            </div>
+            
+            <div class="relative -mt-20 px-6 pb-6">
+              <div class="flex flex-col md:flex-row gap-6">
+                <div class="w-32 md:w-48 flex-shrink-0 mx-auto md:mx-0">
+                  <div class="aspect-[2/3]">
+                    ${posterContent}
+                  </div>
+                </div>
+                
+                <div class="flex-1 text-center md:text-left">
+                  <div class="flex flex-col md:flex-row items-center md:items-start gap-3 mb-2">
+                    <h2 class="font-display text-3xl md:text-4xl text-white tracking-wide">${title}</h2>
+                    <a href="https://www.themoviedb.org/${isMovie ? 'movie' : 'tv'}/${contentWithDetails.id}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors">
+                      <i data-lucide="external-link" class="w-4 h-4"></i>
+                      <span class="hidden sm:inline">TMDB</span>
+                    </a>
+                  </div>
+                  
+                  <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-4">
+                    <span class="rating-badge px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1">
+                      <i data-lucide="star" class="w-4 h-4"></i> ${rating}
+                    </span>
+                    <span class="text-gray-400">${fullDate}</span>
+                  </div>
+                  
+                  <div class="flex flex-wrap gap-2 justify-center md:justify-start mb-4">
+                    ${genres.map(genre => `<span class="genre-tag px-3 py-1 rounded-full text-xs font-semibold">${genre}</span>`).join('')}
+                  </div>
+                  
+                  <div class="mt-4">
+                    <h3 class="text-lg font-semibold text-white mb-2 flex items-center justify-center md:justify-start gap-2">
+                      <i data-lucide="book-open" class="w-5 h-5 text-green-500"></i> Sinopse
+                    </h3>
+                    <p class="text-gray-300 leading-relaxed">${contentWithDetails.overview || 'Sinopse não disponível.'}</p>
+                  </div>
+
+                  <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${contentWithDetails.director ? `
+                    <div class="bg-gray-800/50 p-3 rounded-lg">
+                      <p class="text-xs text-gray-400 mb-1">DIRETOR</p>
+                      <p class="text-white font-semibold">${contentWithDetails.director}</p>
+                    </div>
+                    ` : ''}
+                    
+                    ${contentWithDetails.runtime ? `
+                    <div class="bg-gray-800/50 p-3 rounded-lg">
+                      <p class="text-xs text-gray-400 mb-1">DURAÇÃO</p>
+                      <p class="text-white font-semibold">${contentWithDetails.runtime} min</p>
+                    </div>
+                    ` : ''}
+
+                    ${contentWithDetails.seasons ? `
+                    <div class="bg-gray-800/50 p-3 rounded-lg">
+                      <p class="text-xs text-gray-400 mb-1">TEMPORADAS</p>
+                      <p class="text-white font-semibold">${contentWithDetails.seasons}T</p>
+                    </div>
+                    ` : ''}
+
+                    ${contentWithDetails.cast ? `
+                    <div class="bg-gray-800/50 p-3 rounded-lg md:col-span-2">
+                      <p class="text-xs text-gray-400 mb-1">ELENCO</p>
+                      <div class="flex flex-wrap gap-2">
+                        ${contentWithDetails.cast.split(', ').map(actor => `
+                          <button onclick="searchByActor('${actor.trim().replace(/'/g, "\\'")}'); closeModal();" class="text-white font-semibold text-sm bg-purple-600/30 hover:bg-purple-600 px-2 py-1 rounded transition-colors">
+                            ${actor.trim()}
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                    ` : ''}
+
+                    ${contentWithDetails.production_country ? `
+                    <div class="bg-gray-800/50 p-3 rounded-lg">
+                      <p class="text-xs text-gray-400 mb-1">PAÍS</p>
+                      <p class="text-white font-semibold">${contentWithDetails.production_country}</p>
+                    </div>
+                    ` : ''}
+
+                    ${contentWithDetails.budget ? `
+                    <div class="bg-gray-800/50 p-3 rounded-lg">
+                      <p class="text-xs text-gray-400 mb-1">ORÇAMENTO</p>
+                      <p class="text-white font-semibold">${contentWithDetails.budget}</p>
+                    </div>
+                    ` : ''}
+
+                    ${contentWithDetails.streaming && contentWithDetails.streaming.length > 0 ? `
+                    <div class="bg-green-900/20 border border-green-500/30 p-3 rounded-lg md:col-span-2">
+                      <p class="text-xs text-green-400 mb-2 flex items-center gap-1"><i data-lucide="play-circle" class="w-3 h-3"></i> ONDE ASSISTIR</p>
+                      <div class="flex flex-wrap gap-2">
+                        ${contentWithDetails.streaming.map(s => `<span class="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded">${s}</span>`).join('')}
+                      </div>
+                    </div>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        lucide.createIcons();
+      });
+    }
+    
+    function closeModal() {
+      const modal = document.getElementById('film-modal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    
+    function searchByActor(actorName) {
+      document.getElementById('search-input').value = actorName;
+      currentSearchQuery = actorName.toLowerCase();
+      currentPage = 1;
+      loadContent();
+      
+      // Scroll to top
+      document.getElementById('app').scrollTop = 0;
+      showToast(`🔍 Buscando por: ${actorName}`);
+    }
+
+    function filterByRating(minRating) {
+      allContent = allContent.filter(c => (c.vote_average || 0) >= minRating);
+      renderContent();
+      updateStats();
+      showToast(`⭐ Mostrando apenas filmes com nota ≥ ${minRating}`);
+    }
+
+    function sortByRating() {
+      allContent.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+      renderContent();
+      showToast('⭐ Ordenado por avaliação (maior primeiro)');
+    }
+
+    function sortByDate() {
+      allContent.sort((a, b) => {
+        const dateA = new Date(a.release_date || a.first_air_date || '0000-00-00');
+        const dateB = new Date(b.release_date || b.first_air_date || '0000-00-00');
+        return dateB - dateA;
+      });
+      renderContent();
+      showToast('📅 Ordenado por data (mais recentes primeiro)');
+    }
+
+    function sortByTitle() {
+      allContent.sort((a, b) => {
+        const titleA = (a.title || a.name || '').toLowerCase();
+        const titleB = (b.title || b.name || '').toLowerCase();
+        return titleA.localeCompare(titleB);
+      });
+      renderContent();
+      showToast('📝 Ordenado alfabeticamente');
+    }
+
+    function getContentStats() {
+      const totalContent = allContent.length;
+      const avgRating = (allContent.reduce((sum, c) => sum + (c.vote_average || 0), 0) / totalContent || 0).toFixed(1);
+      const highestRated = allContent.reduce((max, c) => (c.vote_average || 0) > (max.vote_average || 0) ? c : max, allContent[0]);
+      
+      const highestTitle = highestRated ? (highestRated.title || highestRated.name || 'N/A') : 'N/A';
+      const highestRating = highestRated ? (highestRated.vote_average || 'N/A').toFixed(1) : 'N/A';
+      
+      showToast(`📊 Total: ${totalContent} | Média: ${avgRating}★ | Topo: ${highestTitle} (${highestRating}★)`);
+    }
+
+    function getYearStats() {
+      const years = {};
+      allContent.forEach(c => {
+        const date = c.release_date || c.first_air_date || '0000-00-00';
+        const year = date.substring(0, 4);
+        years[year] = (years[year] || 0) + 1;
+      });
+      
+      const sortedYears = Object.entries(years).sort((a, b) => b[0] - a[0]);
+      const yearStr = sortedYears.slice(0, 5).map(([y, c]) => `${y}: ${c}`).join(' | ');
+      
+      showToast(`📅 Por ano: ${yearStr}`);
+    }
+
+    function filterByGenre(genreId) {
+      const filtered = allContent.filter(c => (c.genre_ids || []).includes(genreId));
+      if (filtered.length === 0) {
+        showToast('❌ Nenhum resultado com este gênero');
+        return;
+      }
+      
+      allContent = filtered;
+      renderContent();
+      updateStats();
+      const genreName = genreMap[genreId] || 'Desconhecido';
+      showToast(`🎬 ${filtered.length} ${genreName}(s)`);
+    }
+
+    function showAllGenres() {
+      const genreCounts = {};
+      allContent.forEach(c => {
+        (c.genre_ids || []).forEach(gId => {
+          genreCounts[gId] = (genreCounts[gId] || 0) + 1;
+        });
+      });
+      
+      const sorted = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]);
+      const genreStr = sorted.map(([gId, count]) => `${genreMap[gId] || 'Outro'} (${count})`).join(' • ');
+      
+      showToast(`🎭 Gêneros: ${genreStr}`);
+    }
+
+    function findDuplicates() {
+      const titleMap = {};
+      const duplicates = [];
+      
+      allContent.forEach(c => {
+        const title = (c.title || c.name || '').toLowerCase();
+        if (titleMap[title]) {
+          duplicates.push(title);
+        } else {
+          titleMap[title] = true;
+        }
+      });
+      
+      if (duplicates.length === 0) {
+        showToast('✅ Nenhuma duplicata encontrada');
+        return;
+      }
+      
+      showToast(`⚠️ ${duplicates.length} duplicata(s) encontrada(s): ${duplicates.slice(0, 3).join(', ')}`);
+    }
+
+    function getDirectorStats() {
+      const directors = {};
+      allContent.forEach(c => {
+        const director = c.director || 'Desconhecido';
+        if (director !== 'Não carregado' && director !== 'N/A') {
+          directors[director] = (directors[director] || 0) + 1;
+        }
+      });
+      
+      const sorted = Object.entries(directors).sort((a, b) => b[1] - a[1]);
+      const topDirectors = sorted.slice(0, 3).map(([d, c]) => `${d} (${c})`).join(' | ');
+      
+      if (topDirectors) {
+        showToast(`🎥 Top diretores: ${topDirectors}`);
+      } else {
+        showToast('📊 Dados de diretor não disponíveis');
+      }
+    }
+
+    function filterByDecade(decade) {
+      const startYear = decade;
+      const endYear = decade + 9;
+      
+      const filtered = allContent.filter(c => {
+        const date = c.release_date || c.first_air_date || '0000-00-00';
+        const year = parseInt(date.substring(0, 4));
+        return year >= startYear && year <= endYear;
+      });
+      
+      if (filtered.length === 0) {
+        showToast(`❌ Nenhum resultado nos anos ${startYear}-${endYear}`);
+        return;
+      }
+      
+      allContent = filtered;
+      renderContent();
+      updateStats();
+      showToast(`📺 ${filtered.length} obra(s) de ${startYear}-${endYear}`);
+    }
+
+    function toggleViewMode() {
+      const grid = document.getElementById('films-grid');
+      if (grid.classList.contains('lg:grid-cols-5')) {
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6';
+        showToast('📋 Modo lista compacta');
+      } else {
+        grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6';
+        showToast('📱 Modo grade');
+      }
+    }
+
+    function getQualityStats() {
+      const ratings = allContent.map(c => c.vote_average || 0).sort((a, b) => b - a);
+      const high = ratings.filter(r => r >= 7).length;
+      const medium = ratings.filter(r => r >= 5 && r < 7).length;
+      const low = ratings.filter(r => r < 5).length;
+      
+      showToast(`🎬 Qualidade: ${high}⭐⭐⭐ | ${medium}⭐⭐ | ${low}⭐`);
+    }
+
+    function searchInOverview(keyword) {
+      const filtered = allContent.filter(c => 
+        (c.overview || '').toLowerCase().includes(keyword.toLowerCase())
+      );
+      
+      if (filtered.length === 0) {
+        showToast(`❌ Nenhuma sinopse contém "${keyword}"`);
+        return;
+      }
+      
+      allContent = filtered;
+      renderContent();
+      updateStats();
+      showToast(`🔍 ${filtered.length} resultado(s) na sinopse`);
+    }
+
+    function randomPick() {
+      if (allContent.length === 0) {
+        showToast('❌ Nenhum conteúdo disponível');
+        return;
+      }
+      
+      const random = allContent[Math.floor(Math.random() * allContent.length)];
+      openModal(random);
+      showToast('🎲 Escolha aleatória!');
+    }
+
+    function openGenreModal() {
+      const modal = document.getElementById('genre-modal');
+      const genreList = document.getElementById('genre-list');
+      
+      const allGenres = Object.entries(genreMap).sort((a, b) => a[1].localeCompare(b[1]));
+      
+      genreList.innerHTML = allGenres.map(([id, name]) => `
+        <button onclick="filterByGenreModal(${id}, '${name}')" class="px-3 py-2 bg-gray-800 hover:bg-purple-600 text-white rounded text-sm font-semibold transition-all">
+          ${name}
+        </button>
+      `).join('');
+      
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeGenreModal() {
+      document.getElementById('genre-modal').classList.add('hidden');
+    }
+
+    function filterByGenreModal(genreId, genreName) {
+      document.querySelectorAll('[data-genre]').forEach(b => b.classList.remove('active'));
+      document.querySelector(`[data-genre="${genreId}"]`)?.classList.add('active') || 
+        (document.querySelector('[data-genre="all"]').classList.remove('active'));
+      
+      currentGenreFilter = genreId.toString();
+      currentPage = 1;
+      loadedPages = 0;
+      currentSearchQuery = '';
+      document.getElementById('search-input').value = '';
+      localStorage.setItem('loaded_pages', '0');
+      loadContent();
+      closeGenreModal();
+      showToast(`🎭 Filtrando por ${genreName}`);
+    }
+
+    function openYearModal() {
+      const modal = document.getElementById('year-modal');
+      const yearList = document.getElementById('year-list');
+      
+      // Generate year buttons from 1900 to current year
+      const currentYear = new Date().getFullYear();
+      const startYear = currentYear;
+      const endYear = 1900;
+      
+      let yearsHtml = '';
+      for (let year = startYear; year >= endYear; year--) {
+        const isActive = currentYearFilter === year.toString() ? 'active' : '';
+        yearsHtml += `
+          <button onclick="filterByYearModal(${year})" class="year-filter-btn px-3 py-2 rounded text-sm font-semibold transition-all ${isActive}">
+            ${year}
+          </button>
+        `;
+      }
+      
+      yearList.innerHTML = yearsHtml;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeYearModal() {
+      document.getElementById('year-modal').classList.add('hidden');
+    }
+
+    function filterByYearModal(year) {
+      document.querySelectorAll('[data-year]').forEach(b => b.classList.remove('active'));
+      document.querySelector('[data-year="all"]').classList.remove('active');
+      
+      currentYearFilter = year.toString();
+      currentPage = 1;
+      loadedPages = 0;
+      currentSearchQuery = '';
+      document.getElementById('search-input').value = '';
+      localStorage.setItem('loaded_pages', '0');
+      loadContent();
+      closeYearModal();
+      showToast(`📅 Filtrando por ${year}`);
+    }
+
+    function filterByYear(year) {
+      const filtered = allContent.filter(c => {
+        const date = c.release_date || c.first_air_date || '0000-00-00';
+        const contentYear = parseInt(date.substring(0, 4));
+        return contentYear === year;
+      });
+      
+      if (filtered.length === 0) {
+        showToast(`❌ Nenhum resultado em ${year}`);
+        return;
+      }
+      
+      allContent = filtered;
+      renderContent();
+      updateStats();
+      showToast(`📅 ${filtered.length} obra(s) de ${year}`);
+    }
+
+    function filterByRatingRange(min, max) {
+      const filtered = allContent.filter(c => {
+        const rating = c.vote_average || 0;
+        return rating >= min && rating <= max;
+      });
+      
+      if (filtered.length === 0) {
+        showToast(`❌ Nenhum resultado entre ${min} e ${max} estrelas`);
+        return;
+      }
+      
+      allContent = filtered;
+      renderContent();
+      updateStats();
+      showToast(`⭐ ${filtered.length} obra(s) com avaliação ${min}-${max}`);
+    }
+
+    function getMostPopularGenre() {
+      const genreCounts = {};
+      allContent.forEach(c => {
+        (c.genre_ids || []).forEach(gId => {
+          genreCounts[gId] = (genreCounts[gId] || 0) + 1;
+        });
+      });
+      
+      const topGenre = Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0];
+      if (!topGenre) {
+        showToast('📊 Sem dados de gênero');
+        return;
+      }
+      
+      const [genreId, count] = topGenre;
+      const genreName = genreMap[genreId] || 'Desconhecido';
+      showToast(`🎭 Gênero mais comum: ${genreName} (${count} títulos)`);
+    }
+
+    function resetAllFilters() {
+      allContent = [...(JSON.parse(localStorage.getItem('manual_content') || '[]') || [])];
+      currentSearchQuery = '';
+      document.getElementById('search-input').value = '';
+      renderContent();
+      updateStats();
+      showToast('🔄 Todos os filtros removidos!');
+    }
+
+    function getOlderContent() {
+      const sorted = [...allContent].sort((a, b) => {
+        const dateA = new Date(a.release_date || a.first_air_date || '9999-00-00');
+        const dateB = new Date(b.release_date || b.first_air_date || '9999-00-00');
+        return dateA - dateB;
+      });
+      
+      allContent = sorted;
+      renderContent();
+      showToast('📺 Ordenado por idade (mais antigos primeiro)');
+    }
+
+    function getContentAboveAverage() {
+      const avgRating = allContent.reduce((sum, c) => sum + (c.vote_average || 0), 0) / allContent.length || 0;
+      const filtered = allContent.filter(c => (c.vote_average || 0) > avgRating);
+      
+      if (filtered.length === 0) {
+        showToast('❌ Nenhum conteúdo acima da média');
+        return;
+      }
+      
+      allContent = filtered;
+      renderContent();
+      updateStats();
+      showToast(`📈 ${filtered.length} acima da média (${avgRating.toFixed(1)}★)`);
+    }
+
+    function searchByMultipleGenres(genreIds) {
+      const filtered = allContent.filter(c => {
+        const contentGenres = c.genre_ids || [];
+        return genreIds.some(gId => contentGenres.includes(gId));
+      });
+      
+      if (filtered.length === 0) {
+        showToast('❌ Nenhum resultado com estes gêneros');
+        return;
+      }
+      
+      allContent = filtered;
+      renderContent();
+      updateStats();
+      const genreNames = genreIds.map(id => genreMap[id]).join(', ');
+      showToast(`🎭 ${filtered.length} obra(s): ${genreNames}`);
+    }
+
+    function countByMediaType() {
+      const movieCount = allContent.filter(c => c.media_type === 'movie').length;
+      const tvCount = allContent.filter(c => c.media_type === 'tv').length;
+      
+      showToast(`📊 Filmes: ${movieCount} | Séries: ${tvCount}`);
+    }
+
+    function getHighestBudgetContent() {
+      const withBudget = allContent.filter(c => c.budget);
+      if (withBudget.length === 0) {
+        showToast('❌ Sem dados de orçamento');
+        return;
+      }
+      
+      const highest = withBudget.reduce((max, c) => 
+        parseFloat(c.budget || '0') > parseFloat(max.budget || '0') ? c : max
+      );
+      
+      const title = highest.title || highest.name;
+      showToast(`💰 Maior orçamento: ${title} (${highest.budget})`);
+    }
+
+    function getStrategicRecommendation() {
+      if (allContent.length === 0) {
+        showToast('📊 Nenhum conteúdo disponível');
+        return;
+      }
+      
+      const topRated = allContent.reduce((max, c) => (c.vote_average || 0) > (max.vote_average || 0) ? c : max);
+      const title = topRated.title || topRated.name;
+      const rating = (topRated.vote_average || 0).toFixed(1);
+      
+      showToast(`🎯 Top recomendação: ${title} (${rating}★)`);
+    }
+    
+    function updateStats() {
+      const filmCount = document.getElementById('film-count');
+      const count = allContent.length;
+      const type = currentType === 'movie' ? 'filmes' : 'séries';
+      filmCount.textContent = `${count} ${type}`;
+    }
+    
+    function showEmptyState() {
+      const grid = document.getElementById('films-grid');
+      const emptyState = document.getElementById('empty-state');
+      grid.innerHTML = '';
+      emptyState.classList.remove('hidden');
+    }
+    
+    function applyConfig() {
+      const titleEl = document.getElementById('main-title');
+      const subtitleEl = document.getElementById('main-subtitle');
+      
+      if (titleEl) titleEl.textContent = config.catalog_title || defaultConfig.catalog_title;
+      if (subtitleEl) subtitleEl.textContent = config.catalog_subtitle || defaultConfig.catalog_subtitle;
+      
+      document.documentElement.style.setProperty('--color-bg', config.background_color || defaultConfig.background_color);
+      document.documentElement.style.setProperty('--color-surface', config.surface_color || defaultConfig.surface_color);
+      document.documentElement.style.setProperty('--color-text', config.text_color || defaultConfig.text_color);
+      document.documentElement.style.setProperty('--color-primary', config.primary_color || defaultConfig.primary_color);
+      document.documentElement.style.setProperty('--color-secondary', config.secondary_color || defaultConfig.secondary_color);
+      
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      document.body.style.fontFamily = `'${fontFamily}', sans-serif`;
+      
+      const fontSize = config.font_size || defaultConfig.font_size;
+      document.documentElement.style.fontSize = `${fontSize}px`;
+    }
+    
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          applyConfig();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            { get: () => cfg.background_color || defaultConfig.background_color, set: (value) => window.elementSdk.setConfig({ background_color: value }) },
+            { get: () => cfg.surface_color || defaultConfig.surface_color, set: (value) => window.elementSdk.setConfig({ surface_color: value }) },
+            { get: () => cfg.text_color || defaultConfig.text_color, set: (value) => window.elementSdk.setConfig({ text_color: value }) },
+            { get: () => cfg.primary_color || defaultConfig.primary_color, set: (value) => window.elementSdk.setConfig({ primary_color: value }) },
+            { get: () => cfg.secondary_color || defaultConfig.secondary_color, set: (value) => window.elementSdk.setConfig({ secondary_color: value }) }
+          ],
+          borderables: [],
+          fontEditable: { get: () => cfg.font_family || defaultConfig.font_family, set: (value) => window.elementSdk.setConfig({ font_family: value }) },
+          fontSizeable: { get: () => cfg.font_size || defaultConfig.font_size, set: (value) => window.elementSdk.setConfig({ font_size: value }) }
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['catalog_title', cfg.catalog_title || defaultConfig.catalog_title],
+          ['catalog_subtitle', cfg.catalog_subtitle || defaultConfig.catalog_subtitle]
+        ])
+      });
+    }
+    
+    // Settings Management
+    let settings = JSON.parse(localStorage.getItem('app_settings') || '{"theme":"auto","gridCols":5,"showRating":false,"showGenres":true,"showYear":true}');
+
+    function saveSettings() {
+      localStorage.setItem('app_settings', JSON.stringify(settings));
+    }
+
+    function openSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      
+      document.getElementById('grid-cols-slider').value = settings.gridCols;
+      document.getElementById('grid-cols-display').textContent = settings.gridCols;
+      document.getElementById('show-rating').checked = settings.showRating;
+      document.getElementById('show-genres').checked = settings.showGenres;
+      document.getElementById('show-year').checked = settings.showYear;
+      
+      document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-theme="${settings.theme}"]`).classList.add('active');
+      
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function setTheme(theme) {
+      settings.theme = theme;
+      saveSettings();
+      document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-theme="${theme}"]`).classList.add('active');
+      applyTheme();
+      showToast('✅ Tema alterado!');
+    }
+
+    function applyTheme() {
+      if (settings.theme === 'light') {
+        document.documentElement.style.colorScheme = 'light';
+      } else if (settings.theme === 'dark') {
+        document.documentElement.style.colorScheme = 'dark';
+      } else {
+        document.documentElement.style.colorScheme = 'auto';
+      }
+    }
+
+    function changeGridCols(cols) {
+      settings.gridCols = parseInt(cols);
+      saveSettings();
+      document.getElementById('grid-cols-display').textContent = cols;
+      
+      const grid = document.getElementById('films-grid');
+      const gridClasses = ['grid-cols-2', 'sm:grid-cols-3', 'md:grid-cols-4', 'lg:grid-cols-5', 'xl:grid-cols-6'];
+      gridClasses.forEach(cls => grid.classList.remove(cls));
+      
+      const colMap = { 2: 'grid-cols-2', 3: 'sm:grid-cols-3', 4: 'md:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'xl:grid-cols-6' };
+      grid.className = `grid ${colMap[cols]} gap-4 md:gap-6`;
+      
+      showToast(`✅ Grid alterada para ${cols} colunas`);
+    }
+
+    function toggleRating(show) {
+      settings.showRating = show;
+      saveSettings();
+      document.querySelectorAll('.rating-badge').forEach(badge => {
+        badge.style.display = show ? 'flex' : 'none';
+      });
+      showToast(show ? '✅ Avaliações visíveis' : '✅ Avaliações ocultadas');
+    }
+
+    function toggleGenres(show) {
+      settings.showGenres = show;
+      saveSettings();
+      document.querySelectorAll('.genre-tag').forEach(tag => {
+        tag.style.display = show ? 'inline-block' : 'none';
+      });
+      showToast(show ? '✅ Gêneros visíveis' : '✅ Gêneros ocultados');
+    }
+
+    function toggleYear(show) {
+      settings.showYear = show;
+      saveSettings();
+      renderContent();
+      showToast(show ? '✅ Ano visível' : '✅ Ano ocultado');
+    }
+
+    function exportData() {
+      const data = {
+        manualContent,
+        timestamp: new Date().toISOString()
+      };
+      
+      const dataStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cinema-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      
+      showToast('✅ Dados exportados!');
+    }
+
+    function exportToJSON() {
+      const data = {
+        manualContent,
+        timestamp: new Date().toISOString(),
+        version: '1.0'
+      };
+      
+      const dataStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `catalogo-cinema-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      
+      showToast('📥 JSON exportado com sucesso!');
+    }
+
+    function exportToCSV() {
+      if (allContent.length === 0) {
+        showToast('❌ Nenhum conteúdo para exportar');
+        return;
+      }
+
+      const headers = ['Título', 'Tipo', 'Ano', 'Avaliação', 'Gêneros', 'Diretor', 'Sinopse'];
+      const rows = allContent.map(content => {
+        const title = content.title || content.name || 'Sem título';
+        const type = content.media_type === 'movie' ? 'Filme' : 'Série';
+        const date = content.release_date || content.first_air_date || '';
+        const year = date ? date.substring(0, 4) : 'N/A';
+        const rating = (content.vote_average || 0).toFixed(1);
+        const genres = (content.genre_ids || []).map(id => genreMap[id] || 'Drama').join('; ');
+        const director = content.director || 'N/A';
+        const overview = (content.overview || '').replace(/"/g, '""');
+
+        return [
+          `"${title}"`,
+          `"${type}"`,
+          `"${year}"`,
+          `"${rating}"`,
+          `"${genres}"`,
+          `"${director}"`,
+          `"${overview}"`
+        ].join(',');
+      });
+
+      const csv = [headers.map(h => `"${h}"`).join(','), ...rows].join('\n');
+      
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `catalogo-cinema-${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast('📊 CSV exportado com sucesso!');
+    }
+
+    async function syncWithTMDB() {
+      if (allContent.length === 0) {
+        showToast('❌ Nenhum conteúdo para sincronizar');
+        return;
+      }
+
+      const btn = event.target.closest('button');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader" class="w-4 h-4 animate-spin inline mr-2"></i> Sincronizando...';
+      lucide.createIcons();
+
+      let successCount = 0;
+      let errorCount = 0;
+      const totalCount = allContent.length;
+
+      for (let i = 0; i < allContent.length; i++) {
+        const content = allContent[i];
+        
+        try {
+          const isMovie = content.media_type === 'movie' || content.title;
+          const type = isMovie ? 'movie' : 'tv';
+          
+          const response = await fetch(`${TMDB_BASE_URL}/${type}/${content.id}?api_key=${TMDB_API_KEY}&language=pt-BR&append_to_response=credits,watch/providers`);
+          
+          if (!response.ok) {
+            errorCount++;
+            continue;
+          }
+
+          const data = await response.json();
+          const director = data.credits?.crew?.find(c => c.job === 'Director')?.name || 'Não carregado';
+          const cast = data.credits?.cast?.slice(0, 5).map(a => a.name).join(', ') || 'Não carregado';
+          const production_country = data.production_countries?.[0]?.name || 'Brasil';
+          const budget = data.budget > 0 ? `$${(data.budget / 1000000).toFixed(1)}M` : null;
+          const streaming = data['watch/providers']?.results?.BR?.flatrate?.map(p => p.provider_name) || [];
+          const updatedRating = data.vote_average || content.vote_average;
+          const updatedOverview = data.overview || content.overview;
+
+          const updatedContent = {
+            ...content,
+            director,
+            cast,
+            production_country,
+            budget,
+            streaming,
+            vote_average: updatedRating,
+            overview: updatedOverview,
+            lastSyncedAt: new Date().toISOString()
+          };
+
+          // Update in manualContent
+          const index = manualContent.findIndex(c => c.id === content.id);
+          if (index !== -1) {
+            manualContent[index] = updatedContent;
+          }
+
+          // Update in allContent
+          const allIndex = allContent.findIndex(c => c.id === content.id);
+          if (allIndex !== -1) {
+            allContent[allIndex] = updatedContent;
+          }
+          
+          // Save to sheet
+          await saveToSheet(updatedContent);
+
+          successCount++;
+        } catch (error) {
+          errorCount++;
+          console.error(`Erro ao sincronizar ${content.id}:`, error);
+        }
+
+        // Small delay to avoid rate limiting
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+
+      localStorage.setItem('manual_content', JSON.stringify(manualContent));
+      renderContent();
+      
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+      lucide.createIcons();
+
+      showToast(`✅ Sincronizado! ${successCount}/${totalCount} atualizados${errorCount > 0 ? ` (${errorCount} erros)` : ''}`);
+    }
+
+    function importData() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const imported = JSON.parse(event.target.result);
+            manualContent = imported.manualContent || [];
+            localStorage.setItem('manual_content', JSON.stringify(manualContent));
+            loadContent();
+            closeSettingsModal();
+            showToast('✅ Dados importados!');
+          } catch (error) {
+            showToast('❌ Erro ao importar arquivo');
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
+    function openImportFromLink() {
+      const modal = document.getElementById('import-link-modal');
+      modal.classList.remove('hidden');
+      document.getElementById('import-link-input').value = '';
+      document.getElementById('import-link-result').innerHTML = '';
+      lucide.createIcons();
+    }
+
+    function closeImportFromLink() {
+      document.getElementById('import-link-modal').classList.add('hidden');
+    }
+
+    async function importFromLink() {
+      const url = document.getElementById('import-link-input').value.trim();
+      if (!url) {
+        showToast('⚠️ Cole uma URL válida');
+        return;
+      }
+
+      const resultDiv = document.getElementById('import-link-result');
+      const loadingDiv = document.getElementById('import-link-loading');
+      
+      resultDiv.innerHTML = '';
+      loadingDiv.classList.remove('hidden');
+
+      try {
+        // Fetch the HTML from the URL
+        const response = await fetch(url, { mode: 'no-cors' });
+        
+        if (!response.ok) {
+          throw new Error('Não foi possível acessar a página');
+        }
+
+        const html = await response.text();
+        
+        // Try to find localStorage data in the HTML
+        // Look for manual_content in the page's data
+        const localStorageMatch = html.match(/localStorage\.setItem\('manual_content',\s*'([^']+)'\)/);
+        const directDataMatch = html.match(/manualContent\s*=\s*(\[\{[\s\S]*?\}\])/);
+        
+        let importedData = null;
+
+        if (localStorageMatch) {
+          try {
+            importedData = JSON.parse(localStorageMatch[1]);
+          } catch (e) {
+            // Try decoding if it's encoded
+            try {
+              importedData = JSON.parse(decodeURIComponent(localStorageMatch[1]));
+            } catch (e2) {
+              // Skip
+            }
+          }
+        }
+
+        if (!importedData && directDataMatch) {
+          try {
+            importedData = JSON.parse(directDataMatch[1]);
+          } catch (e) {
+            // Skip
+          }
+        }
+
+        if (!importedData) {
+          resultDiv.innerHTML = `
+            <div class="bg-yellow-900/20 border border-yellow-500/30 px-4 py-3 rounded text-sm text-yellow-400 flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-5 h-5"></i>
+              <span>Nenhum dado encontrado na página. Tente copiar e colar os dados como JSON no arquivo.</span>
+            </div>
+          `;
+          loadingDiv.classList.add('hidden');
+          lucide.createIcons();
+          return;
+        }
+
+        // Merge imported data
+        let importCount = 0;
+        const existingIds = new Set(manualContent.map(c => c.id));
+
+        (Array.isArray(importedData) ? importedData : [importedData]).forEach(item => {
+          if (!existingIds.has(item.id)) {
+            manualContent.push(item);
+            importCount++;
+            existingIds.add(item.id);
+          }
+        });
+
+        // Save to both local storage and sheet
+        localStorage.setItem('manual_content', JSON.stringify(manualContent));
+        
+        // Save each item to sheet
+        for (const item of manualContent.slice(-importCount)) {
+          await saveToSheet(item);
+        }
+
+        resultDiv.innerHTML = `
+          <div class="bg-green-900/20 border border-green-500/30 px-4 py-3 rounded text-sm text-green-400 flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span>${importCount} item(ns) importado(s) com sucesso!</span>
+          </div>
+        `;
+
+        showToast(`✅ ${importCount} dados importados!`);
+
+        setTimeout(() => {
+          closeImportFromLink();
+          closeSettingsModal();
+          loadContent();
+        }, 1500);
+
+      } catch (error) {
+        console.error('Import error:', error);
+        resultDiv.innerHTML = `
+          <div class="bg-red-900/20 border border-red-500/30 px-4 py-3 rounded text-sm text-red-400 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            <span>Erro ao importar. Verifique a URL ou use o arquivo JSON.</span>
+          </div>
+        `;
+        showToast('❌ Erro ao importar dados');
+      } finally {
+        loadingDiv.classList.add('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function clearAllData() {
+      const confirmed = confirm('⚠️ Tem certeza que deseja remover TODOS os dados?');
+      if (!confirmed) return;
+
+      manualContent = [];
+      localStorage.removeItem('manual_content');
+      loadContent();
+      closeSettingsModal();
+      showToast('✅ Todos os dados foram removidos');
+    }
+
+    // Lists Management Functions
+    function openListsModal() {
+      const modal = document.getElementById('lists-modal');
+      modal.classList.remove('hidden');
+      renderListsContainer();
+      lucide.createIcons();
+    }
+
+    function closeListsModal() {
+      document.getElementById('lists-modal').classList.add('hidden');
+      document.getElementById('new-list-name').value = '';
+    }
+
+    function createNewList() {
+      const name = document.getElementById('new-list-name').value.trim();
+      if (!name) {
+        showToast('⚠️ Digite um nome para a lista');
+        return;
+      }
+
+      if (name.length > 50) {
+        showToast('⚠️ Nome muito longo (máx. 50 caracteres)');
+        return;
+      }
+
+      if (customLists[name]) {
+        showToast('⚠️ Esta lista já existe');
+        return;
+      }
+
+      customLists[name] = [];
+      localStorage.setItem('custom_lists', JSON.stringify(customLists));
+      document.getElementById('new-list-name').value = '';
+      renderListsContainer();
+      showToast(`✅ Lista "${name}" criada!`);
+    }
+
+    function renderListsContainer() {
+      const container = document.getElementById('lists-container');
+      
+      if (Object.keys(customLists).length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-gray-400">
+            <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+            <p class="text-sm">Nenhuma lista criada ainda</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = Object.entries(customLists).map(([listName, items]) => `
+        <div class="bg-gray-800/50 border border-gray-700 rounded-lg p-4 hover:border-blue-500/30 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-semibold text-white flex items-center gap-2">
+                <i data-lucide="bookmark" class="w-4 h-4 text-blue-400"></i>
+                ${listName}
+              </h3>
+              <p class="text-xs text-gray-400 mt-1">${items.length} item(ns)</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="addToListFromModal('${listName}')" title="Adicionar conteúdo" class="p-2 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded transition-colors">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+              <button onclick="viewList('${listName}')" title="Ver lista" class="p-2 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded transition-colors">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteList('${listName}')" title="Deletar lista" class="p-2 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          ${items.length > 0 ? `
+            <div class="text-xs text-gray-500">
+              Últimos: ${items.slice(-3).map(id => {
+                const content = [...manualContent, ...allContent].find(c => c.id === id);
+                return content ? (content.title || content.name || 'Desconhecido') : '';
+              }).filter(t => t).join(', ')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function addToListFromModal(listName) {
+      if (allContent.length === 0 && manualContent.length === 0) {
+        showToast('⚠️ Nenhum conteúdo disponível');
+        return;
+      }
+
+      // Create a modal for selecting content
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 z-50 flex items-center justify-center';
+      modal.innerHTML = `
+        <div class="modal-backdrop absolute inset-0" onclick="this.parentElement.remove()"></div>
+        <div class="relative bg-gray-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-purple-500/30 max-h-[80%] overflow-y-auto p-6 z-10">
+          <div class="flex items-center justify-between mb-6 sticky top-0 bg-gray-900">
+            <h2 class="font-display text-2xl text-white flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-purple-400"></i>
+              Adicionar a "${listName}"
+            </h2>
+            <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-white">
+              <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+          </div>
+          <div class="space-y-2" id="list-selection">
+            ${[...allContent, ...manualContent].slice(0, 50).map(item => {
+              const title = item.title || item.name || 'Sem título';
+              const year = (item.release_date || item.first_air_date || '').substring(0, 4);
+              const rating = (item.vote_average || 0).toFixed(1);
+              return `
+                <button onclick="quickAddToList('${listName}', ${item.id}); this.closest('.fixed').remove();" class="w-full text-left px-4 py-3 bg-gray-800 hover:bg-purple-600/40 text-white rounded text-sm transition-colors flex justify-between items-center">
+                  <div>
+                    <div class="font-semibold">${title}</div>
+                    <div class="text-xs text-gray-400">${year} • ⭐ ${rating}</div>
+                  </div>
+                  <i data-lucide="check" class="w-4 h-4 text-gray-500"></i>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+      lucide.createIcons();
+    }
+
+    function quickAddToList(listName, contentId) {
+      if (!customLists[listName]) {
+        customLists[listName] = [];
+      }
+
+      if (customLists[listName].includes(contentId)) {
+        showToast('⚠️ Este item já está na lista');
+        return;
+      }
+
+      customLists[listName].push(contentId);
+      localStorage.setItem('custom_lists', JSON.stringify(customLists));
+      
+      const content = [...allContent, ...manualContent].find(c => c.id === contentId);
+      const title = content ? (content.title || content.name) : 'Item';
+      showToast(`✅ "${title}" adicionado a "${listName}"`);
+    }
+
+    function deleteList(listName) {
+      const confirmed = confirm(`Tem certeza que deseja deletar a lista "${listName}"?`);
+      if (!confirmed) return;
+
+      delete customLists[listName];
+      localStorage.setItem('custom_lists', JSON.stringify(customLists));
+      renderListsContainer();
+      showToast(`✅ Lista "${listName}" deletada`);
+    }
+
+    function viewList(listName) {
+      closeListsModal();
+      
+      const items = customLists[listName] || [];
+      allContent = allContent.filter(c => items.includes(c.id));
+      
+      if (allContent.length === 0) {
+        allContent = [];
+        showEmptyState();
+        showToast(`📋 Lista "${listName}" vazia`);
+      } else {
+        renderContent();
+        updateStats();
+        showToast(`📋 Mostrando "${listName}" (${allContent.length} itens)`);
+      }
+    }
+
+    applyTheme();
+    
+    // Start the app immediately without Data SDK
+    init();
+
+    // Statistics Functions
+    function toggleStatsPanel() {
+      const panel = document.getElementById('stats-panel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        updateStatsPanel();
+        lucide.createIcons();
+      }
+    }
+
+    function updateStatsPanel() {
+      const contentToAnalyze = allContent.length > 0 ? allContent : manualContent;
+      
+      if (contentToAnalyze.length === 0) {
+        document.getElementById('stats-panel').classList.add('hidden');
+        showToast('⚠️ Nenhum conteúdo para analisar');
+        return;
+      }
+
+      // Total Stats
+      const total = contentToAnalyze.length;
+      const movies = contentToAnalyze.filter(c => c.media_type === 'movie' || c.title).length;
+      const series = contentToAnalyze.filter(c => c.media_type === 'tv' || c.name).length;
+      const avgRating = (contentToAnalyze.reduce((sum, c) => sum + (c.vote_average || 0), 0) / total).toFixed(1);
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-movies').textContent = movies;
+      document.getElementById('stat-series').textContent = series;
+      document.getElementById('stat-avg-rating').textContent = avgRating;
+
+      // Top Genres
+      const genreCounts = {};
+      contentToAnalyze.forEach(c => {
+        (c.genre_ids || []).forEach(gId => {
+          genreCounts[gId] = (genreCounts[gId] || 0) + 1;
+        });
+      });
+
+      const topGenres = Object.entries(genreCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+
+      const genresHtml = topGenres.length > 0 
+        ? topGenres.map(([id, count]) => {
+          const genreName = genreMap[id] || 'Outro';
+          const percentage = ((count / total) * 100).toFixed(1);
+          const barWidth = (count / total) * 100;
+          return `
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-gray-300 text-sm font-medium">${genreName}</span>
+                <span class="text-green-400 text-xs font-bold">${count}</span>
+              </div>
+              <div class="w-full bg-gray-700 rounded-full h-2">
+                <div class="bg-gradient-to-r from-green-500 to-green-400 h-2 rounded-full transition-all" style="width: ${barWidth}%"></div>
+              </div>
+              <span class="text-xs text-gray-500">${percentage}%</span>
+            </div>
+          `;
+        }).join('')
+        : '<p class="text-gray-500 text-sm">Sem dados de gênero</p>';
+
+      document.getElementById('stats-genres').innerHTML = genresHtml;
+
+      // Decades Distribution
+      const decades = {};
+      contentToAnalyze.forEach(c => {
+        const date = c.release_date || c.first_air_date || '0000-00-00';
+        const year = parseInt(date.substring(0, 4));
+        const decade = Math.floor(year / 10) * 10;
+        const decadeLabel = `${decade}s`;
+        decades[decadeLabel] = (decades[decadeLabel] || 0) + 1;
+      });
+
+      const sortedDecades = Object.entries(decades).sort((a, b) => b[0].localeCompare(a[0]));
+      const decadesHtml = sortedDecades.length > 0
+        ? sortedDecades.map(([decade, count]) => {
+          const percentage = ((count / total) * 100).toFixed(1);
+          const barWidth = (count / total) * 100;
+          return `
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-gray-300 text-sm font-medium">${decade}</span>
+                <span class="text-blue-400 text-xs font-bold">${count}</span>
+              </div>
+              <div class="w-full bg-gray-700 rounded-full h-2">
+                <div class="bg-gradient-to-r from-blue-500 to-blue-400 h-2 rounded-full transition-all" style="width: ${barWidth}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('')
+        : '<p class="text-gray-500 text-sm">Sem dados de ano</p>';
+
+      document.getElementById('stats-decades').innerHTML = decadesHtml;
+
+      // Top Rated
+      const topRated = [...contentToAnalyze]
+        .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0))
+        .slice(0, 5);
+
+      const topRatedHtml = topRated.length > 0
+        ? topRated.map(c => {
+          const title = (c.title || c.name || 'Sem título').substring(0, 25);
+          const rating = (c.vote_average || 0).toFixed(1);
+          return `
+            <div class="flex items-center justify-between bg-gray-800/30 px-2 py-1 rounded text-gray-300">
+              <span class="truncate">${title}</span>
+              <span class="text-yellow-400 font-bold ml-2">⭐ ${rating}</span>
+            </div>
+          `;
+        }).join('')
+        : '<p class="text-gray-500 text-sm">Sem dados</p>';
+
+      document.getElementById('stats-top-rated').innerHTML = topRatedHtml;
+
+      // Newest
+      const newest = [...contentToAnalyze]
+        .sort((a, b) => new Date(b.release_date || b.first_air_date || '0000-00-00') - new Date(a.release_date || a.first_air_date || '0000-00-00'))
+        .slice(0, 5);
+
+      const newestHtml = newest.length > 0
+        ? newest.map(c => {
+          const title = (c.title || c.name || 'Sem título').substring(0, 25);
+          const year = (c.release_date || c.first_air_date || '0000-00-00').substring(0, 4);
+          return `
+            <div class="flex items-center justify-between bg-gray-800/30 px-2 py-1 rounded text-gray-300">
+              <span class="truncate">${title}</span>
+              <span class="text-cyan-400 font-bold ml-2">${year}</span>
+            </div>
+          `;
+        }).join('')
+        : '<p class="text-gray-500 text-sm">Sem dados</p>';
+
+      document.getElementById('stats-newest').innerHTML = newestHtml;
+
+      // Curiosities
+      const highestRated = contentToAnalyze.reduce((max, c) => (c.vote_average || 0) > (max.vote_average || 0) ? c : max);
+      const oldestContent = contentToAnalyze.reduce((min, c) => {
+        const dateMin = new Date(min.release_date || min.first_air_date || '9999-00-00');
+        const dateC = new Date(c.release_date || c.first_air_date || '9999-00-00');
+        return dateC < dateMin ? c : min;
+      });
+      
+      const movieAvg = contentToAnalyze.filter(c => c.media_type === 'movie' || c.title).length > 0
+        ? (contentToAnalyze.filter(c => c.media_type === 'movie' || c.title).reduce((sum, c) => sum + (c.vote_average || 0), 0) / contentToAnalyze.filter(c => c.media_type === 'movie' || c.title).length).toFixed(1)
+        : 'N/A';
+
+      const factsHtml = `
+        <div class="bg-gray-800/30 px-2 py-1 rounded">
+          <p class="text-gray-300">🏆 Melhor: <span class="text-yellow-400 font-bold">${(highestRated.vote_average || 0).toFixed(1)}★</span></p>
+        </div>
+        <div class="bg-gray-800/30 px-2 py-1 rounded">
+          <p class="text-gray-300">📅 Mais antigo: <span class="text-cyan-400 font-bold">${(oldestContent.release_date || oldestContent.first_air_date || '0000-00-00').substring(0, 4)}</span></p>
+        </div>
+        <div class="bg-gray-800/30 px-2 py-1 rounded">
+          <p class="text-gray-300">🎬 Filmes ⭐: <span class="text-blue-400 font-bold">${movieAvg}</span></p>
+        </div>
+      `;
+
+      document.getElementById('stats-facts').innerHTML = factsHtml;
+    }
+
+    async function saveToSheet(content) {
+      // For now, this is a placeholder
+      // In a real implementation with Data SDK, this would save to Canva Sheet
+      console.log('Saving to sheet:', content);
+    }
+
+    function deleteContentConfirm(contentId) {
+      const content = [...allContent, ...manualContent].find(c => c.id === contentId);
+      const title = content ? (content.title || content.name) : 'Este conteúdo';
+      
+      // Create confirmation modal
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 z-[999] flex items-center justify-center';
+      modal.innerHTML = `
+        <div class="modal-backdrop absolute inset-0" onclick="this.parentElement.remove()"></div>
+        <div class="relative bg-gray-900 rounded-2xl max-w-sm w-full shadow-2xl border border-red-500/30 p-6 z-10">
+          <div class="flex items-center gap-3 mb-4">
+            <i data-lucide="alert-circle" class="w-6 h-6 text-red-400"></i>
+            <h2 class="font-display text-xl text-white">Remover conteúdo</h2>
+          </div>
+          
+          <p class="text-gray-300 mb-2">Tem certeza que deseja remover:</p>
+          <p class="text-white font-semibold mb-6 p-3 bg-gray-800 rounded">"${title}"</p>
+          
+          <div class="text-sm text-gray-400 mb-6">
+            ⚠️ Esta ação não pode ser desfeita.
+          </div>
+          
+          <div class="flex gap-3">
+            <button onclick="this.closest('.fixed').remove()" class="flex-1 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-semibold transition-all">
+              Cancelar
+            </button>
+            <button onclick="deleteContent(${contentId}); this.closest('.fixed').remove();" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-all flex items-center justify-center gap-2">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              Remover
+            </button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+      lucide.createIcons();
+    }
+
+    function deleteContent(contentId) {
+      const contentIndex = manualContent.findIndex(c => c.id === contentId);
+      
+      if (contentIndex !== -1) {
+        const removedContent = manualContent[contentIndex];
+        manualContent.splice(contentIndex, 1);
+        localStorage.setItem('manual_content', JSON.stringify(manualContent));
+        
+        const title = removedContent.title || removedContent.name || 'Conteúdo';
+        showToast(`🗑️ "${title}" removido com sucesso`);
+      }
+      
+      // Remove from allContent
+      const allIndex = allContent.findIndex(c => c.id === contentId);
+      if (allIndex !== -1) {
+        allContent.splice(allIndex, 1);
+      }
+      
+      // Refresh display
+      renderContent();
+      updateStats();
+      
+      // Update stats panel if visible
+      const statsPanel = document.getElementById('stats-panel');
+      if (!statsPanel.classList.contains('hidden')) {
+        updateStatsPanel();
+      }
+    }
+  </script>
+  </div>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dbe70f050e2f61e',t:'MTc3MzQ0MDU4Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
